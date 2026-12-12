@@ -1,3 +1,4 @@
+
 package com.hdev.Drive_Service.repo;
 
 import com.hdev.Drive_Service.model.DriveItem;
@@ -8,13 +9,30 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface ItemRepository extends JpaRepository<DriveItem, UUID> {
-    List<DriveItem> findByParentIdAndStatusOrderByNameAsc(UUID parentId,DriveItem.Status status);
-    boolean existsByParentId(UUID parentId);
+
+    List<DriveItem> findByParentIdAndOwnerIdAndStatusOrderByNameAsc(
+            UUID parentId,
+            UUID ownerId,
+            DriveItem.Status status
+    );
+
+    boolean existsByParentIdAndOwnerId(UUID parentId, UUID ownerId);
+
+    Optional<DriveItem> findByIdAndOwnerId(UUID id, UUID ownerId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select i from DriveItem i where i.id=:id")
-    java.util.Optional<DriveItem> lookById(@Param("id") UUID id);
+    @Query("""
+            select i from DriveItem i
+            where i.id = :id and i.ownerId = :ownerId
+            """)
+    Optional<DriveItem> lockByIdAndOwnerId(
+            @Param("id") UUID id,
+            @Param("ownerId") UUID ownerId
+    );
+
+    void deleteByIdAndOwnerId(UUID id, UUID ownerId);
 }

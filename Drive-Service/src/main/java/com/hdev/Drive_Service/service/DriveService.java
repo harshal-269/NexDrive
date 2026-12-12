@@ -1,3 +1,4 @@
+
 package com.hdev.Drive_Service.service;
 
 import com.hdev.Drive_Service.client.StorageClient;
@@ -16,8 +17,10 @@ import java.util.UUID;
 
 @Service
 public class DriveService {
-    private static final Logger log = LoggerFactory.getLogger(DriveService.class);
-    //Data items ke form mai aayega(one file=one item)
+
+    private static final Logger log =
+            LoggerFactory.getLogger(DriveService.class);
+
     private final ItemService itemService;
     private final StorageClient storageClient;
 
@@ -26,45 +29,99 @@ public class DriveService {
         this.storageClient = client;
     }
 
-    public DriveItem createFolder(String name, UUID parentId){
-        return itemService.create(name,parentId,DriveItem.Kind.FOLDER,0,null);
+    public DriveItem createFolder(
+            String name,
+            UUID parentId,
+            UUID ownerId
+    ) {
+        return itemService.create(
+                name,
+                ownerId,
+                parentId,
+                DriveItem.Kind.FOLDER,
+                0,
+                null
+        );
     }
 
-    public List<DriveItem> list(UUID parentId){
-        return itemService.list(parentId);
+    public List<DriveItem> list(UUID parentId, UUID ownerId) {
+        return itemService.list(parentId, ownerId);
     }
 
-    public DriveItem upload(MultipartFile file,UUID parentId){
-        DriveItem item = itemService.create(file.getOriginalFilename(),parentId,DriveItem.Kind.FILE,file.getSize(),file.getContentType());
-        try{
-            storageClient.put(item.getId(),file);
-            return itemService.ready(item.getId());
-        }catch (RuntimeException e){
-            try{
+    public DriveItem upload(
+            MultipartFile file,
+            UUID parentId,
+            UUID ownerId
+    ) {
+        if (file == null || file.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Please select a file to upload"
+            );
+        }
+
+        DriveItem item = itemService.create(
+                file.getOriginalFilename(),
+                ownerId,
+                parentId,
+                DriveItem.Kind.FILE,
+                file.getSize(),
+                file.getContentType()
+        );
+
+        try {
+            storageClient.put(item.getId(), file);
+            return itemService.ready(item.getId(), ownerId);
+
+        } catch (RuntimeException e) {
+            try {
                 storageClient.delete(item.getId());
-                itemService.remove(item.getId());
-            }catch (RuntimeException cleanUpFailure){
-                log.warn("Pending Upload {} needs cleanup",item.getId(),cleanUpFailure);
+                itemService.remove(item.getId(), ownerId);
+
+            } catch (RuntimeException cleanupFailure) {
+                log.warn(
+                        "Pending upload {} needs cleanup",
+                        item.getId(),
+                        cleanupFailure
+                );
             }
+
             throw e;
         }
     }
-// Hm File/Folder ko local storage mai store krva
-// rhe hai but uska meta data h2 database mai store
-// kr rhe hai, to itemService se us file ka data nikalege
-// or fir yha se us file ko download krege
-    public FileDownload download(UUID id){
-        DriveItem item = itemService.get(id);
-        if(item.getKind()!= DriveItem.Kind.FILE){
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"A folder has no content");
+
+    public FileDownload download(UUID id, UUID ownerId) {
+        DriveItem item = itemService.get(id, ownerId);
+
+        if (item.getKind() != DriveItem.Kind.FILE) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "A folder has no content"
+            );
         }
+
         Response response = storageClient.get(id);
-        return new FileDownload(item.getName(), item.getSize(), response);
+
+        return new FileDownload(
+                item.getName(),
+                item.getSize(),
+                response
+        );
     }
 
-    public void delete(UUID id){
-        DriveItem item = itemService.delete(id);
-        itemService.remove(id);
-    }
+    public void delete(UUID id, UUID ownerId) {
+        DriveItem item = itemService.delete(id, ownerId);
 
+        try {
+            if (item.getKind() == DriveItem.Kind.FILE) {
+                storageClient.delete(id);
+            }
+
+            itemService.remove(id, ownerId);
+
+        } catch (RuntimeException e) {
+            log.error("Could not delete Drive item {}", id, e);
+            throw e;
+        }
+    }
 }

@@ -1,8 +1,25 @@
+
 import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+} from 'react-router-dom'
+
 import ExplorerLayout from './components/explorer/ExplorerLayout.jsx'
 import { createFolder, deleteItem, listItems, uploadFile } from './services/driveApi.js'
 
-export default function App() {
+import { AuthProvider, useAuth } from './auth/AuthContext.jsx'
+import ProtectedRoute from './auth/ProtectedRoute.jsx'
+
+import Login from './pages/Login.jsx'
+import Register from './pages/Register.jsx'
+import OAuthCallback from './pages/OAuthCallback.jsx'
+
+function DrivePage() {
+  const { logout } = useAuth()
+
   const [items, setItems] = useState([])
   const [folderStack, setFolderStack] = useState([])
   const currentFolder = folderStack.at(-1) ?? null
@@ -12,15 +29,24 @@ export default function App() {
 
   const refresh = useCallback(async () => {
     const generation = ++requestGeneration.current
+
     setLoading(true)
     setError('')
+
     try {
       const nextItems = await listItems(currentFolder?.id ?? null)
-      if (generation === requestGeneration.current) setItems(nextItems)
+
+      if (generation === requestGeneration.current) {
+        setItems(nextItems)
+      }
     } catch (requestError) {
-      if (generation === requestGeneration.current) setError(requestError.message)
+      if (generation === requestGeneration.current) {
+        setError(requestError.message)
+      }
     } finally {
-      if (generation === requestGeneration.current) setLoading(false)
+      if (generation === requestGeneration.current) {
+        setLoading(false)
+      }
     }
   }, [currentFolder])
 
@@ -29,6 +55,7 @@ export default function App() {
       setFolderStack([])
       return
     }
+
     setFolderStack((stack) => [...stack, folder])
   }
 
@@ -36,7 +63,9 @@ export default function App() {
     setFolderStack((stack) => stack.slice(0, index + 1))
   }
 
-  useEffect(() => { refresh() }, [refresh])
+  useEffect(() => {
+    refresh()
+  }, [refresh])
 
   async function handleCreateFolder(name) {
     await createFolder(name, currentFolder?.id ?? null)
@@ -53,6 +82,14 @@ export default function App() {
     return refresh()
   }
 
+  async function handleLogout() {
+    try {
+      await logout()
+    } finally {
+      window.location.replace('/login')
+    }
+  }
+
   return (
     <ExplorerLayout
       items={items}
@@ -67,5 +104,33 @@ export default function App() {
       loading={loading}
       error={error}
     />
+  )
+}
+
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to="/drive" replace />} />
+
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/oauth/callback" element={<OAuthCallback />} />
+
+      <Route element={<ProtectedRoute />}>
+        <Route path="/drive" element={<DrivePage />} />
+      </Route>
+
+      <Route path="*" element={<Navigate to="/drive" replace />} />
+    </Routes>
+  )
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </BrowserRouter>
   )
 }

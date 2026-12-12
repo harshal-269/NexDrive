@@ -46,3 +46,224 @@ button:disabled { opacity: .55; cursor: not-allowed !important; }
 
 @media (max-width: 1000px) { .topbar { grid-template-columns: 205px minmax(220px, 1fr); gap: 18px; padding-inline: 18px; }.sidebar { width: 215px; }.main-content { margin-left: 215px; padding-right: 22px; }.file-table th:nth-child(2), .file-table td:nth-child(2) { display: none; }.file-table th:nth-child(1) { width: 55%; }.file-table th:nth-child(3) { width: 16%; }.file-table th:nth-child(4) { width: 21%; }.file-table th:last-child { width: 8%; } }
 @media (max-width: 700px) { body { min-width: 360px; }.topbar { height: 60px; grid-template-columns: auto 1fr; gap: 12px; padding: 0 13px; }.brand-name { font-size: 15px; }.brand-mark { width: 28px; height: 28px; }.header-center-label { justify-self: end; font-size: 11px; }.sidebar { position: sticky; top: 60px; inset: auto; width: 100%; height: 52px; flex-direction: row; align-items: center; padding: 5px 12px; border-bottom: 1px solid var(--color-border); background: var(--color-canvas); }.new-button { min-width: 112px; min-height: 36px; margin: 0 10px 0 0; padding-inline: 12px; border-radius: 18px; font-size: 12px; }.new-plus { font-size: 18px; }.side-nav { display: block; flex: 1; }.nav-item { width: auto; min-height: 36px; gap: 9px; padding: 0 13px; border-radius: 18px; font-size: 12px; }.nav-item svg { width: 16px; height: 16px; }.folder-context, .sidebar-footer { display: none; }.main-content { margin: 0; padding: 0 14px 18px; }.breadcrumbs-row { min-height: 42px; }.main-toolbar { min-height: 57px; gap: 10px; }.main-toolbar h1 { font-size: 19px; }.toolbar-actions { gap: 7px; }.toolbar-separator { display: none; }.view-switch button { width: 29px; height: 29px; }.button-secondary { min-height: 35px; padding: 0 11px; font-size: 12px; }.content-card { min-height: calc(100vh - 230px); }.file-table th:nth-child(3), .file-table td:nth-child(3), .file-table th:nth-child(4), .file-table td:nth-child(4) { display: none; }.file-table th:nth-child(1) { width: 76%; }.file-table th:last-child { width: 24%; }.file-table td { height: 51px; }.row-actions { opacity: .75; }.file-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding-inline: 4px; }.file-card { padding: 11px; }.state-panel { min-height: 340px; }.page-footer { gap: 10px; font-size: 9px; } }
+
+
+
+/* ================================
+   NEXDRIVE AUTHENTICATION
+================================ */
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(83, 104, 204, 0.12), transparent 35%),
+    var(--canvas, #f8fafd);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 38px;
+  background: var(--surface, #fff);
+  border: 1px solid var(--border, #e7e9ed);
+  border-radius: 20px;
+  box-shadow: 0 16px 50px rgba(32, 33, 36, 0.08);
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 34px;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--text-primary, #202124);
+}
+
+.auth-logo {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: #5368cc;
+  border-radius: 11px;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.auth-card h1 {
+  margin: 0 0 9px;
+  font-size: 27px;
+  color: var(--text-primary, #202124);
+  letter-spacing: -0.7px;
+}
+
+.auth-subtitle {
+  margin: 0 0 27px;
+  color: var(--text-secondary, #5f6368);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.auth-card form {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-card label {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary, #202124);
+}
+
+.auth-card input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid var(--border, #e7e9ed);
+  border-radius: 9px;
+  background: var(--surface, #fff);
+  color: var(--text-primary, #202124);
+  font: inherit;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.auth-card input:focus {
+  border-color: #5368cc;
+  box-shadow: 0 0 0 3px rgba(83, 104, 204, 0.12);
+}
+
+.auth-primary-button,
+.auth-google-button {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 24px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-primary-button {
+  border: none;
+  color: white;
+  background: #5368cc;
+  transition: background 0.2s;
+}
+
+.auth-primary-button:hover {
+  background: #4357b6;
+}
+
+.auth-primary-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 23px 0 0;
+  color: #80868b;
+  font-size: 11px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: #e7e9ed;
+}
+
+.auth-google-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+  border: 1px solid #dadce0;
+  color: #3c4043;
+  background: white;
+}
+
+.auth-google-button:hover {
+  background: #f8f9fa;
+}
+
+.google-mark {
+  font-size: 19px;
+  font-weight: 700;
+  color: #4285f4;
+}
+
+.auth-footer {
+  margin: 25px 0 0;
+  text-align: center;
+  color: #5f6368;
+  font-size: 13px;
+}
+
+.auth-footer a {
+  color: #5368cc;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-footer a:hover {
+  text-decoration: underline;
+}
+
+.auth-error {
+  padding: 11px 13px;
+  border-radius: 8px;
+  background: #fff0f0;
+  color: #b42318;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.auth-callback {
+  text-align: center;
+}
+
+.auth-spinner {
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 24px;
+  border: 3px solid #e7e9ed;
+  border-top-color: #5368cc;
+  border-radius: 50%;
+  animation: auth-spin 0.8s linear infinite;
+}
+
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.auth-loading {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  color: #5f6368;
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 27px 22px;
+  }
+
+  .auth-card h1 {
+    font-size: 24px;
+  }
+}
