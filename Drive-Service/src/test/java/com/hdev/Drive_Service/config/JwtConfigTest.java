@@ -144,11 +144,16 @@ class JwtConfigTest {
             Instant expiresAt
     ) {
         Instant now = Instant.now();
+        // JWT builders require exp to be after iat, even when creating an
+        // intentionally expired token for decoder validation tests.
+        Instant issuedAt = expiresAt.isBefore(now)
+                ? expiresAt.minusSeconds(300)
+                : now;
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(issuer)
                 .subject("d6b6a5a2-67f1-4f10-ae4e-3b4bdf4f8c1a")
-                .issuedAt(now)
+                .issuedAt(issuedAt)
                 .expiresAt(expiresAt)
                 .audience(audience)
                 .build();
