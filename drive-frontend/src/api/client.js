@@ -29,7 +29,7 @@ async function sendRequest(path, options = {}) {
   } catch (error) {
     const reason = error instanceof Error ? error.message : 'Unknown network error'
     throw new Error(
-      `Could not connect to the Drive API at ${API_BASE_URL} (${reason}). Check that Drive-Service is running and that the browser can reach it.`
+      `Connection to Drive-Service failed (${reason}). This is a network/connection failure, not an HTTP response. Check the Drive-Service console and server upload limits.`
     )
   }
 }
