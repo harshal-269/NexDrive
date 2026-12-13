@@ -1,4 +1,3 @@
-
 const AUTH_API_BASE_URL = (
   import.meta.env.VITE_AUTH_API_BASE_URL || 'http://localhost:8093'
 ).replace(/\/$/, '')
@@ -39,6 +38,20 @@ export function registerUser(email, password) {
   return authRequest('/api/auth/register', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
+  })
+}
+
+export function verifyRegistrationOtp(email, otp) {
+  return authRequest('/api/auth/register/verify', {
+    method: 'POST',
+    body: JSON.stringify({ email, otp }),
+  })
+}
+
+export function resendRegistrationOtp(email) {
+  return authRequest('/api/auth/register/resend', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
   })
 }
 
