@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.http.HttpMethod;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -39,7 +40,7 @@ class StorageApiSecurityIntegrationTest {
                 "private storage content".getBytes()
         );
 
-        mockMvc.perform(multipart("/internal/objects/{id}", objectId)
+        mockMvc.perform(multipart(HttpMethod.PUT, "/internal/objects/{id}", objectId)
                         .file(file))
                 .andExpect(status().isUnauthorized());
 
