@@ -125,26 +125,113 @@ Security is a core design concern in NexDrive.
 
 ## 📁 Project structure
 
+The repository is organized into five independent Spring Boot services and one React frontend. Each backend service follows the standard Maven source layout, with application code, resources, and tests separated.
+
 ```text
 NexDrive-Microservices/
+│
 ├── Admin-Server/
+│   ├── .mvn/wrapper/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/com/hdev/Admin_Server/
+│   │   │   │   ├── config/
+│   │   │   │   └── AdminServerApplication.java
+│   │   │   └── resources/
+│   │   │       └── application.properties
+│   │   └── test/
+│   ├── pom.xml
+│   ├── mvnw
+│   └── mvnw.cmd
+│
 ├── Auth-Service/
+│   ├── .mvn/wrapper/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/com/nexdrive/auth/
+│   │   │   │   ├── config/
+│   │   │   │   ├── controller/
+│   │   │   │   ├── dto/
+│   │   │   │   ├── handler/
+│   │   │   │   ├── model/
+│   │   │   │   ├── repository/
+│   │   │   │   └── service/
+│   │   │   └── resources/
+│   │   └── test/
+│   ├── .env.example
+│   ├── pom.xml
+│   ├── mvnw
+│   └── mvnw.cmd
+│
 ├── Drive-Service/
+│   ├── .mvn/wrapper/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/com/hdev/Drive_Service/
+│   │   │   │   ├── config/
+│   │   │   │   ├── controller/
+│   │   │   │   ├── dto/
+│   │   │   │   ├── model/
+│   │   │   │   ├── repository/
+│   │   │   │   └── service/
+│   │   │   └── resources/
+│   │   └── test/
+│   ├── pom.xml
+│   ├── mvnw
+│   └── mvnw.cmd
+│
 ├── Service-Registry/
+│   ├── .mvn/wrapper/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/
+│   │   │   └── resources/
+│   │   └── test/
+│   ├── pom.xml
+│   ├── mvnw
+│   └── mvnw.cmd
+│
 ├── Storage-Service/
+│   ├── .mvn/wrapper/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/com/hdev/Storage_Service/
+│   │   │   │   ├── config/
+│   │   │   │   ├── controller/
+│   │   │   │   ├── repo/
+│   │   │   │   ├── security/
+│   │   │   │   └── service/
+│   │   │   └── resources/
+│   │   └── test/
+│   ├── pom.xml
+│   ├── mvnw
+│   └── mvnw.cmd
+│
 ├── drive-frontend/
 │   ├── public/
-│   └── src/
-│       ├── api/
-│       ├── auth/
-│       ├── components/
-│       ├── pages/
-│       ├── services/
-│       └── styles/
-├── secrets/                 # Local RSA keys; do not commit
+│   ├── src/
+│   │   ├── api/
+│   │   ├── auth/
+│   │   ├── components/
+│   │   │   ├── auth/
+│   │   │   ├── explorer/
+│   │   │   └── ui/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── styles/
+│   │   ├── utils/
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── .env.example
+│   ├── package.json
+│   ├── package-lock.json
+│   └── vite.config.js
+│
 ├── .gitignore
 └── README.md
 ```
+
+> The tree highlights the main source layout and key package directories; it omits individual files within some packages to keep the README readable.
 
 ---
 
