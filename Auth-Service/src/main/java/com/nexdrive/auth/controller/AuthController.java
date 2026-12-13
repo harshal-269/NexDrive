@@ -1,6 +1,8 @@
 package com.nexdrive.auth.controller;
 
 import com.nexdrive.auth.dto.AuthResponse;
+import com.nexdrive.auth.dto.RequestPasswordResetRequest;
+import com.nexdrive.auth.dto.ConfirmPasswordResetRequest;
 import com.nexdrive.auth.dto.LoginRequest;
 import com.nexdrive.auth.dto.OAuthExchangeRequest;
 import com.nexdrive.auth.dto.RefreshTokenRequest;
@@ -9,6 +11,7 @@ import com.nexdrive.auth.dto.ResendEmailOtpRequest;
 import com.nexdrive.auth.dto.VerifyEmailOtpRequest;
 import com.nexdrive.auth.service.AuthService;
 import com.nexdrive.auth.service.EmailRegistrationService;
+import com.nexdrive.auth.service.PasswordResetService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,13 +25,16 @@ public class AuthController {
 
     private final AuthService authService;
     private final EmailRegistrationService emailRegistrationService;
+    private final PasswordResetService passwordResetService;
 
     public AuthController(
             AuthService authService,
-            EmailRegistrationService emailRegistrationService
+            EmailRegistrationService emailRegistrationService,
+            PasswordResetService passwordResetService
     ) {
         this.authService = authService;
         this.emailRegistrationService = emailRegistrationService;
+        this.passwordResetService = passwordResetService;
     }
 
     @PostMapping("/register")
@@ -59,6 +65,18 @@ public class AuthController {
                 "message",
                 "If a pending verification exists, a new code will be sent when eligible."
         ));
+    }
+
+    @PostMapping("/password/forgot")
+    public ResponseEntity<Map<String, String>> requestPasswordReset(@Valid @RequestBody RequestPasswordResetRequest request) {
+        passwordResetService.requestReset(request.email());
+        return ResponseEntity.accepted().body(Map.of("message", "If an account exists for this address, a password reset code will be sent."));
+    }
+
+    @PostMapping("/password/reset")
+    public ResponseEntity<Map<String, String>> confirmPasswordReset(@Valid @RequestBody ConfirmPasswordResetRequest request) {
+        passwordResetService.confirmReset(request.email(), request.otp(), request.newPassword());
+        return ResponseEntity.ok(Map.of("message", "Password updated. You can now sign in with your email and password."));
     }
 
     @PostMapping("/login")
