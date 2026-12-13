@@ -52,11 +52,14 @@ public class DriveService {
             );
         }
 
-        // Validate before creating metadata or sending bytes to Storage-Service.
+        // Validate the content and persist only a normalized, safe display name.
         String verifiedMediaType = fileValidationService.validateAndDetect(file);
+        String safeFilename = fileValidationService.sanitizeFilename(
+                file.getOriginalFilename()
+        );
 
         DriveItem item = itemService.create(
-                file.getOriginalFilename(),
+                safeFilename,
                 ownerId,
                 parentId,
                 DriveItem.Kind.FILE,
