@@ -52,7 +52,7 @@ class FileValidationServiceTest {
 
     @Test
     void rejectsNamesLongerThan255Characters() {
-        String longName = "a".repeat(251) + ".pdf";
+        String longName = "a".repeat(252) + ".pdf";
 
         assertThrows(
                 ResponseStatusException.class,
