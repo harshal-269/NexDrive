@@ -1,91 +1,85 @@
 # NexDrive 🚀
-### Your Digital World, Safely Stored.
+### Your files. Your space. Your control.
 
-**NexDrive** is a cloud-drive-style file management application built using **Java, Spring Boot Microservices, and React**.
+NexDrive is a cloud-drive-style file management application built with **Java 21, Spring Boot microservices, and React 19**. It lets authenticated users upload, organize, preview, download, and manage files through a web-based workspace.
 
-It provides a platform for users to upload, download, organize, and manage their files through a modern web interface, supported by an authentication system and a distributed backend architecture.
-
-> Currently under active development, with a focus on security, reliability, and production readiness.
+> **Project status:** Actively under development. The current focus is improving the file-management experience, strengthening isolation and reliability, and completing integration testing. This repository is currently configured for local development; it is not yet presented as a production-ready cloud storage service.
 
 ---
 
 ## ✨ Features
 
-### File Management
+### File workspace
+- User registration and login.
 - Upload and download files.
-- Create and manage folders.
-- Browse files and folders.
+- Create and browse folders.
 - Delete files and folders.
 - Grid and list views.
-- File type identification.
-- Centralized file object storage.
+- Search and filter files.
+- Sort by name, date added, and file size.
+- In-app previews for supported PDF, image, and text-based files.
+- Upload progress feedback.
+- Storage-usage display.
+- Configured upload limit of **10 MB per file** and storage quota of **500 MiB per user**.
 
-### Authentication & Security
-- User registration and login.
+### Authentication and security
 - BCrypt password hashing.
-- JWT-based authentication using RSA keys.
+- JWT authentication using RSA keys.
 - Access-token and refresh-token lifecycle.
 - Refresh-token rotation and logout.
 - Google OAuth 2.0 integration.
 - Protected frontend routes.
-- User-based file ownership.
+- User-associated file metadata and ownership checks in Drive-Service.
 - Internal authentication between Drive-Service and Storage-Service.
-- Secured service monitoring and discovery endpoints.
 
-### Architecture & Monitoring
-- Microservices-based backend.
-- Service discovery using Netflix Eureka.
-- Centralized monitoring using Spring Boot Admin.
-- Separate authentication, file management, and storage services.
+### Architecture and monitoring
+- Spring Boot microservices.
+- Service discovery with Netflix Eureka.
+- Centralized service monitoring with Spring Boot Admin.
+- Separate authentication, drive-management, and file-storage services.
 
 ---
 
-## 🏗️ System Architecture
+## 🏗️ Architecture
 
-NexDrive follows a microservices architecture consisting of five Spring Boot backend services and a React frontend.
+NexDrive uses a React frontend backed by independently running Spring Boot services.
 
 ```text
-                      React Frontend
-                        (5173)
-                           |
-              +------------+------------+
-              |                         |
-              v                         v
-         Auth-Service              Drive-Service
-           (8093)                    (8091)
-              |                         |
-              |                         |
-              v                         v
-        Authentication            Storage-Service
-          & JWT                       (8092)
-                                      |
-                                      v
-                                File Object Storage
+                         React Frontend
+                           (5173)
+                              |
+                 +------------+------------+
+                 |                         |
+                 v                         v
+            Auth-Service              Drive-Service
+              (8093)                    (8091)
+                                          |
+                                          v
+                                    Storage-Service
+                                        (8092)
+                                          |
+                                          v
+                                  File Object Storage
 
-
-             Service Registry (8761)
-                      |
-              Service Discovery
-                      |
-               Admin Server (1111)
-                 Monitoring
+             Service Registry (8761)     Admin Server (1111)
+                  Eureka                    Monitoring
 ```
 
-### Backend Services
+### Backend services
 
 | Service | Port | Responsibility |
 |---|---:|---|
-| Auth-Service | 8093 | Registration, login, JWT, refresh tokens and Google OAuth |
-| Drive-Service | 8091 | File and folder management, user authorization and metadata |
-| Storage-Service | 8092 | Internal file upload, retrieval and deletion |
+| Auth-Service | 8093 | Registration, login, JWT, refresh tokens, and Google OAuth |
+| Drive-Service | 8091 | File/folder APIs, metadata, ownership and storage-usage operations |
+| Storage-Service | 8092 | Internal file upload, retrieval, and deletion |
 | Service Registry | 8761 | Service discovery using Eureka |
-| Admin Server | 1111 | Monitoring registered microservices |
+| Admin Server | 1111 | Monitoring registered services |
 
 ---
 
-## 🛠️ Tech Stack
+## 🛠️ Tech stack
 
-### Backend
+**Backend**
 - Java 21
 - Spring Boot
 - Spring Security
@@ -94,18 +88,18 @@ NexDrive follows a microservices architecture consisting of five Spring Boot bac
 - Spring Cloud Netflix Eureka
 - Spring Boot Admin
 - OAuth 2.0
-- JWT / RSA
+- JWT with RSA
 - BCrypt
 - H2 Database
 - Maven
 
-### Frontend
+**Frontend**
 - React 19
 - JavaScript
 - Vite
 - CSS
 
-### Development Tools
+**Tools**
 - IntelliJ IDEA
 - Git and GitHub
 - Postman
@@ -113,87 +107,65 @@ NexDrive follows a microservices architecture consisting of five Spring Boot bac
 
 ---
 
-## 🔐 Security Architecture
+## 🔐 Security approach
 
-Security is a core part of NexDrive.
+Security is a core design concern in NexDrive.
 
-### Authentication
 - Passwords are hashed using BCrypt.
 - JWT access tokens are signed using RSA keys.
 - Refresh tokens support session renewal.
-- Google OAuth 2.0 provides an additional login option.
-
-### Authorization
 - Protected API endpoints require authentication.
-- File ownership is associated with authenticated users.
-- User-specific file access is enforced through the Drive-Service.
+- Drive-Service associates file metadata with the authenticated user and applies ownership checks.
+- Drive-Service authenticates internal requests to Storage-Service.
+- Storage-Service validates internal requests before performing file operations.
 
-### Internal Service Security
-- Drive-Service communicates with Storage-Service using an internal authentication token.
-- Storage-Service validates internal requests before allowing file operations.
-- Service Registry and monitoring access have authentication configurations.
-
-**Security objective:** Users should only be able to access and manage their own files.
+**Security goal:** a user must only be able to access and manage their own files. Cross-user isolation and end-to-end authorization checks remain part of the project's ongoing verification work.
 
 ---
 
-## 📁 Project Structure
+## 📁 Project structure
 
 ```text
 NexDrive-Microservices/
-│
 ├── Admin-Server/
-│
 ├── Auth-Service/
-│   └── src/
-│       ├── main/
-│       └── test/
-│
 ├── Drive-Service/
-│   └── src/
-│
 ├── Service-Registry/
-│
 ├── Storage-Service/
-│
 ├── drive-frontend/
 │   ├── public/
-│   ├── src/
-│   │   ├── api/
-│   │   ├── auth/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   └── styles/
-│   ├── package.json
-│   └── vite.config.js
-│
-├── secrets/              # Local RSA keys; never commit
+│   └── src/
+│       ├── api/
+│       ├── auth/
+│       ├── components/
+│       ├── pages/
+│       ├── services/
+│       └── styles/
+├── secrets/                 # Local RSA keys; do not commit
 ├── .gitignore
 └── README.md
 ```
 
 ---
 
-## ⚙️ Getting Started
+## ⚙️ Run locally
 
 ### Prerequisites
-
 - Java 21 or later
 - Node.js and npm
 - Git
 - IntelliJ IDEA (recommended)
 
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/harshal-269/NexDrive.git
 cd NexDrive
 ```
 
-### 2. Configure Environment Variables
+### 2. Configure environment
 
-Configure the required environment variables in your IDE run configurations or deployment environment.
+Set the required values in your IDE run configurations or local environment. The exact values depend on your local setup.
 
 | Variable | Purpose |
 |---|---|
@@ -205,50 +177,45 @@ Configure the required environment variables in your IDE run configurations or d
 | `NEXDRIVE_MONITOR_PASSWORD` | Monitoring authentication password |
 | `NEXDRIVE_STORAGE_INTERNAL_TOKEN` | Internal Storage-Service authentication token |
 
-Configure the RSA private and public key files at the paths expected by Auth-Service and Drive-Service.
+Configure RSA private/public key files at the locations expected by Auth-Service and Drive-Service.
 
-**Important:** Never commit API credentials, passwords, private keys, or actual environment-variable values to GitHub.
+**Never commit credentials, passwords, private keys, or real environment-variable values.**
 
-### 3. Start Backend Services
+### 3. Start the backend services
 
-Start each service in a separate terminal.
+Run each service in a separate terminal, from the repository root:
 
 **Service Registry**
-
 ```cmd
 cd Service-Registry
 mvnw.cmd spring-boot:run
 ```
 
 **Auth-Service**
-
 ```cmd
 cd Auth-Service
 mvnw.cmd spring-boot:run
 ```
 
 **Storage-Service**
-
 ```cmd
 cd Storage-Service
 mvnw.cmd spring-boot:run
 ```
 
 **Drive-Service**
-
 ```cmd
 cd Drive-Service
 mvnw.cmd spring-boot:run
 ```
 
 **Admin Server**
-
 ```cmd
 cd Admin-Server
 mvnw.cmd spring-boot:run
 ```
 
-### 4. Start Frontend
+### 4. Start the frontend
 
 Open another terminal:
 
@@ -258,13 +225,11 @@ npm install
 npm run dev
 ```
 
-Open the application:
-
-**http://localhost:5173**
+Open **http://localhost:5173** in your browser.
 
 ---
 
-## 🔗 Service URLs
+## 🔗 Local service URLs
 
 | Component | URL |
 |---|---|
@@ -277,53 +242,54 @@ Open the application:
 
 ---
 
-## 💾 Data Storage
+## 💾 Data storage and deployment notes
 
-- H2 file-based databases are configured for application data.
+- H2 file-based databases are used for application data in the current local setup.
 - Storage-Service stores uploaded file objects on the local filesystem.
 - RSA key files are maintained separately from source code.
-- Local runtime data and sensitive configuration should remain outside Git.
+- Runtime data and sensitive configuration should remain outside Git.
 
-> The current configuration is intended for local development. Production deployment requires appropriate persistent database and file storage infrastructure.
-
----
-
-## 🧪 Testing & Verification
-
-The following functionality has been manually verified during development:
-
-- User authentication and JWT-based access.
-- User-specific file access.
-- Storage-Service internal authentication.
-- Unauthorized internal requests are rejected.
-- File upload, download, and deletion through Storage-Service.
-- Service security configuration and backend compilation.
-
-Automated unit, integration, security, and end-to-end test coverage is still being developed.
+The current configuration is intended for local development. A production deployment requires durable managed database and object-storage infrastructure, backups, secrets management, monitoring, and deployment-specific security configuration.
 
 ---
 
-## 🚧 Development Roadmap
+## 🧪 Testing status
 
-NexDrive is actively being developed toward production readiness.
+Development includes service-level automated tests and manual verification of core flows. Work is still ongoing on comprehensive cross-service and end-to-end verification.
 
-- [x] Microservices architecture
-- [x] User authentication and registration
+Areas being verified include:
+- Authentication and token-based API access.
+- File upload, download, and deletion.
+- Internal Storage-Service authentication.
+- File ownership and cross-user access isolation.
+- Upload-size and per-user quota enforcement.
+- Frontend-to-backend integration.
+
+Passing individual service tests does not, by itself, establish production readiness.
+
+---
+
+## 🗺️ Roadmap
+
+- [x] Microservices foundation and service discovery
+- [x] User registration and authentication
 - [x] JWT authentication with RSA
 - [x] Refresh-token lifecycle
 - [x] Google OAuth integration
 - [x] Protected frontend routes
-- [x] Internal Storage-Service authentication
-- [x] Service discovery and monitoring security configuration
-- [x] Basic storage upload/download/delete lifecycle
-- [ ] File type and content validation
-- [ ] Maximum upload size restrictions
-- [ ] Per-user storage quotas
-- [ ] Advanced storage reliability and recovery
-- [ ] Database migrations and hardening
-- [ ] Comprehensive automated testing
-- [ ] Production deployment and monitoring
-- [ ] Final security and performance audit
+- [x] File and folder management
+- [x] Grid and list workspace views
+- [x] Search, filters, and sorting
+- [x] PDF, image, and text-file previews
+- [x] Upload progress feedback
+- [x] Storage usage display
+- [x] Configured per-file upload limit and per-user storage quota
+- [ ] Recent Files view
+- [ ] Recycle Bin and restore workflow
+- [ ] Rename and move operations
+- [ ] Comprehensive cross-user security and integration testing
+- [ ] Production database and persistent object storage
+- [ ] Production deployment, monitoring, and recovery validation
 
 ---
 
@@ -332,10 +298,10 @@ NexDrive is actively being developed toward production readiness.
 **Harshal Darandale**
 
 - GitHub: [@harshal-269](https://github.com/harshal-269)
-- Project Repository: [NexDrive](https://github.com/harshal-269/NexDrive)
+- Repository: [NexDrive](https://github.com/harshal-269/NexDrive)
 
 ---
 
-⭐ If you find this project interesting, consider giving the repository a star!
+If you find the project interesting, feel free to explore the repository and follow its development.
 
-**NexDrive — Building secure and reliable cloud storage, one milestone at a time.**
+**NexDrive — building secure and reliable cloud storage, one milestone at a time.**
