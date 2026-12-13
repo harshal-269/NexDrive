@@ -73,7 +73,7 @@ class StorageApiSecurityIntegrationTest {
                 content
         );
 
-        mockMvc.perform(multipart("/internal/objects/{id}", objectId)
+        mockMvc.perform(multipart(HttpMethod.PUT, "/internal/objects/{id}", objectId)
                         .file(file)
                         .header("X-Internal-Token", INTERNAL_TOKEN))
                 .andExpect(status().isNoContent());
