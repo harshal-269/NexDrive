@@ -143,6 +143,87 @@ class DriveApiOwnershipIntegrationTest {
     }
 
     @Test
+    void anotherUserCannotCreateFolderOrUploadInsidePrivateFolder() throws Exception {
+        DriveItem privateFolder = itemService.create(
+                "user-a-private-folder",
+                userA,
+                null,
+                DriveItem.Kind.FOLDER,
+                0,
+                null
+        );
+
+        mockMvc.perform(post("/api/folders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"unauthorized-child","parentId":"%s"}
+                                """.formatted(privateFolder.getId()))
+                        .with(jwt().jwt(token -> token.subject(userB.toString()))))
+                .andExpect(status().isNotFound());
+
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                "unauthorized.txt",
+                "text/plain",
+                "must not be stored".getBytes(java.nio.charset.StandardCharsets.UTF_8)
+        );
+
+        mockMvc.perform(multipart("/api/files")
+                        .file(file)
+                        .param("parentId", privateFolder.getId().toString())
+                        .with(jwt().jwt(token -> token.subject(userB.toString()))))
+                .andExpect(status().isNotFound());
+
+        org.assertj.core.api.Assertions.assertThat(
+                itemRepository.findByParentIdAndOwnerIdAndStatusOrderByNameAsc(
+                        privateFolder.getId(), userA, DriveItem.Status.READY
+                )
+        ).isEmpty();
+
+        org.assertj.core.api.Assertions.assertThat(
+                itemRepository.findByParentIdAndOwnerIdAndStatusOrderByNameAsc(
+                        privateFolder.getId(), userB, DriveItem.Status.READY
+                )
+        ).isEmpty();
+
+        verifyNoInteractions(storageClient);
+    }
+
+    @Test
+    void ownerCannotDeleteNonEmptyFolder() throws Exception {
+        DriveItem folder = itemService.create(
+                "folder-with-content",
+                userA,
+                null,
+                DriveItem.Kind.FOLDER,
+                0,
+                null
+        );
+        DriveItem child = itemService.create(
+                "inside.txt",
+                userA,
+                folder.getId(),
+                DriveItem.Kind.FILE,
+                5,
+                "text/plain"
+        );
+        itemService.ready(child.getId(), userA);
+
+        mockMvc.perform(delete("/api/items/{id}", folder.getId())
+                        .with(jwt().jwt(token -> token.subject(userA.toString()))))
+                .andExpect(status().isConflict());
+
+        org.assertj.core.api.Assertions.assertThat(
+                itemRepository.findByIdAndOwnerId(folder.getId(), userA)
+        ).isPresent();
+        org.assertj.core.api.Assertions.assertThat(
+                itemRepository.findByIdAndOwnerId(child.getId(), userA)
+        ).isPresent();
+
+        verifyNoInteractions(storageClient);
+    }
+
+    @Test
     void uploadPersistsReadyMetadataForAuthenticatedOwner() throws Exception {
         MockMultipartFile file = new MockMultipartFile(
                 "file",
