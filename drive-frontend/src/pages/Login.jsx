@@ -52,7 +52,10 @@ export default function Login() {
             required
           />
 
-          <label htmlFor="password">Password</label>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 16 }}>
+            <label htmlFor="password" style={{ margin: 0 }}>Password</label>
+            <Link to="/forgot-password" style={{ color: "#5368cc", fontSize: 12, fontWeight: 600, textDecoration: "none" }}>Forgot password?</Link>
+          </div>
           <input
             id="password"
             type="password"
