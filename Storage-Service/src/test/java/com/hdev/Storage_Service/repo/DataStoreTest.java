@@ -53,6 +53,52 @@ class DataStoreTest {
     }
 
     @Test
+    void refusesToReadOrDeleteSymbolicLinkTargets() throws Exception {
+        Path objects = temporaryDirectory.resolve("objects");
+        DataStore store = new DataStore(new StorageProperties(objects.toString()));
+        Path outside = temporaryDirectory.resolve("outside.txt");
+        Files.writeString(outside, "must remain private");
+
+        UUID id = UUID.randomUUID();
+        Path link = objects.resolve(id.toString());
+
+        try {
+            Files.createSymbolicLink(link, outside);
+        } catch (UnsupportedOperationException | IOException | SecurityException exception) {
+            org.junit.jupiter.api.Assumptions.abort(
+                    "Symbolic links are not supported in this test environment"
+            );
+        }
+
+        assertThrows(ResponseStatusException.class, () -> store.get(id));
+        assertThrows(IOException.class, () -> store.delete(id));
+        assertEquals("must remain private", Files.readString(outside));
+    }
+
+    @Test
+    void refusesToWriteWhenObjectPathIsAnExistingSymbolicLink() throws Exception {
+        Path objects = temporaryDirectory.resolve("objects");
+        DataStore store = new DataStore(new StorageProperties(objects.toString()));
+        Path outside = temporaryDirectory.resolve("outside.txt");
+        Files.writeString(outside, "original");
+
+        UUID id = UUID.randomUUID();
+        Path link = objects.resolve(id.toString());
+
+        try {
+            Files.createSymbolicLink(link, outside);
+        } catch (UnsupportedOperationException | IOException | SecurityException exception) {
+            org.junit.jupiter.api.Assumptions.abort(
+                    "Symbolic links are not supported in this test environment"
+            );
+        }
+
+        assertThrows(IOException.class,
+                () -> store.put(id, new ByteArrayInputStream("replacement".getBytes())));
+        assertEquals("original", Files.readString(outside));
+    }
+
+    @Test
     void rejectsNullObjectId() throws Exception {
         DataStore store = new DataStore(new StorageProperties(
                 temporaryDirectory.resolve("objects").toString()
