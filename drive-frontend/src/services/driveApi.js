@@ -1,5 +1,7 @@
 import { request } from '../api/client.js'
 
+const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024
+
 export async function listItems(parentId = null) {
   const query = parentId ? `?parentId=${encodeURIComponent(parentId)}` : ''
   return (await request(`/api/items${query}`)).json()
@@ -14,6 +16,14 @@ export async function createFolder(name, parentId = null) {
 }
 
 export async function uploadFile(file, parentId = null) {
+  if (!file) {
+    throw new Error('Please select a file to upload.')
+  }
+
+  if (file.size > MAX_FILE_SIZE_BYTES) {
+    throw new Error('Maximum file size is 10 MB. Please choose a smaller file.')
+  }
+
   const formData = new FormData()
   formData.append('file', file)
   const query = parentId ? `?parentId=${encodeURIComponent(parentId)}` : ''
