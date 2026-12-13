@@ -15,6 +15,7 @@ import ProtectedRoute from './auth/ProtectedRoute.jsx'
 
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
+import ForgotPassword from './pages/ForgotPassword.jsx'
 import OAuthCallback from './pages/OAuthCallback.jsx'
 
 function DrivePage() {
@@ -117,6 +118,7 @@ function AppRoutes() {
 
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/oauth/callback" element={<OAuthCallback />} />
 
       <Route element={<ProtectedRoute />}>
