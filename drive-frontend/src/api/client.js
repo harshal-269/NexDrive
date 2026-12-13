@@ -1,4 +1,3 @@
-
 const configuredBaseUrl =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:8091'
 
@@ -27,9 +26,10 @@ async function sendRequest(path, options = {}) {
       ...options,
       headers,
     })
-  } catch {
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : 'Unknown network error'
     throw new Error(
-      `Could not reach the Drive API at ${API_BASE_URL}. Check that the backend is running and CORS allows this frontend origin.`
+      `Could not connect to the Drive API at ${API_BASE_URL} (${reason}). Check that Drive-Service is running and that the browser can reach it.`
     )
   }
 }
