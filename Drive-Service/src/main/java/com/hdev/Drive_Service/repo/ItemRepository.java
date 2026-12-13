@@ -1,4 +1,3 @@
-
 package com.hdev.Drive_Service.repo;
 
 import com.hdev.Drive_Service.model.DriveItem;
@@ -23,6 +22,17 @@ public interface ItemRepository extends JpaRepository<DriveItem, UUID> {
     boolean existsByParentIdAndOwnerId(UUID parentId, UUID ownerId);
 
     Optional<DriveItem> findByIdAndOwnerId(UUID id, UUID ownerId);
+
+    @Query("""
+            select coalesce(sum(i.size), 0)
+            from DriveItem i
+            where i.ownerId = :ownerId
+              and i.kind = :kind
+            """)
+    Long sumFileSizesByOwner(
+            @Param("ownerId") UUID ownerId,
+            @Param("kind") DriveItem.Kind kind
+    );
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""

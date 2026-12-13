@@ -17,15 +17,18 @@ public class JwtService {
 
     private final JwtEncoder jwtEncoder;
     private final String issuer;
+    private final String audience;
     private final long expirationSeconds;
 
     public JwtService(
             JwtEncoder jwtEncoder,
             @Value("${nexdrive.jwt.issuer}") String issuer,
+            @Value("${nexdrive.jwt.audience}") String audience,
             @Value("${nexdrive.jwt.access-token-expiration}") long expirationSeconds
     ) {
         this.jwtEncoder = jwtEncoder;
         this.issuer = issuer;
+        this.audience = audience;
         this.expirationSeconds = expirationSeconds;
     }
 
@@ -38,6 +41,7 @@ public class JwtService {
                 .issuedAt(now)
                 .expiresAt(now.plusSeconds(expirationSeconds))
                 .subject(user.getId().toString())
+                .audience(java.util.List.of(audience))
                 .claim("email", user.getEmail())
                 .build();
 

@@ -17,6 +17,10 @@ public class SecurityConfig {
         return http
                 .csrf(csrf -> csrf.disable())
 
+                // Apply CORS in the Spring Security filter chain so CORS headers
+                // are present even when multipart parsing fails before MVC handling.
+                .cors(Customizer.withDefaults())
+
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
