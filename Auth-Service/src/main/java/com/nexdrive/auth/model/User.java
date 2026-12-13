@@ -69,4 +69,8 @@ public class User {
     public void setGoogleSubject(String googleSubject) {
         this.googleSubject = googleSubject;
     }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
 }
