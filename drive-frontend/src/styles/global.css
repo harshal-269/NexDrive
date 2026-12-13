@@ -388,3 +388,36 @@ button:disabled { opacity: .55; cursor: not-allowed !important; }
   .toolbar-actions { gap: 6px; }
   .main-toolbar .view-switch button { width: 27px; }
 }
+
+
+/* Product polish: restrained surfaces, consistent hierarchy, no decorative noise */
+.dashboard-welcome {
+  min-height: 202px;
+  padding: 30px 36px;
+  border-color: #e6e9f0;
+  border-radius: 14px;
+  background: #f1f4fb;
+}
+.welcome-copy h1 {
+  color: #202b43;
+  font-size: clamp(25px, 2.6vw, 32px);
+  font-weight: 620;
+  letter-spacing: -1.1px;
+}
+.welcome-copy h1 em { color: #5368cc; }
+.welcome-copy p { color: #687386; }
+.welcome-art { display: none; }
+.welcome-eyebrow { color: #69758d; letter-spacing: 1.15px; }
+.welcome-eyebrow span { background: #5368cc; box-shadow: none; }
+.welcome-actions .button { box-shadow: none; }
+.welcome-actions .button:hover { background: #4359bd; }
+.content-card { border-radius: 12px; box-shadow: none; }
+.file-card { border-radius: 10px; box-shadow: none; }
+.file-card:hover { transform: none; box-shadow: 0 3px 12px rgba(34, 48, 83, .055); }
+.filter-chip { border-radius: 6px; }
+.search-field { border-radius: 7px; }
+.main-toolbar h2 { font-size: 20px; letter-spacing: -.45px; }
+@media (max-width: 700px) {
+  .dashboard-welcome { min-height: 182px; padding: 23px 20px; }
+  .welcome-copy h1 { font-size: 25px; }
+}
