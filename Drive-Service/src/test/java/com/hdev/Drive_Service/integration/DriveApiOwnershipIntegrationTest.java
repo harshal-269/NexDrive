@@ -20,7 +20,6 @@ import java.security.interfaces.RSAPublicKey;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -73,7 +72,6 @@ class DriveApiOwnershipIntegrationTest {
     void setUp() {
         itemRepository.deleteAll();
         if (!quotaLockRepository.existsById(1)) {
-            // The application runner normally creates this singleton row.
             quotaLockRepository.saveAndFlush(
                     new com.hdev.Drive_Service.model.StorageQuotaLock(
                             1, "SERIALIZE_STORAGE_QUOTA_RESERVATIONS"
@@ -87,7 +85,7 @@ class DriveApiOwnershipIntegrationTest {
 
     @Test
     void folderCreatedByOneUserIsNotVisibleToAnotherUser() throws Exception {
-        String folderId = mockMvc.perform(post("/api/folders")
+        String folderJson = mockMvc.perform(post("/api/folders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"name":"private-folder"}
@@ -102,7 +100,7 @@ class DriveApiOwnershipIntegrationTest {
         UUID createdFolderId = UUID.fromString(
                 com.fasterxml.jackson.databind.json.JsonMapper.builder()
                         .build()
-                        .readTree(folderId)
+                        .readTree(folderJson)
                         .get("id")
                         .asText()
         );
@@ -153,8 +151,7 @@ class DriveApiOwnershipIntegrationTest {
                 "integration test".getBytes(java.nio.charset.StandardCharsets.UTF_8)
         );
 
-        when(storageClient.put(any(UUID.class), any())).thenAnswer(invocation -> null);
-
+        // Unstubbed void methods on a Mockito mock do nothing by default.
         mockMvc.perform(multipart("/api/files")
                         .file(file)
                         .with(jwt().jwt(token -> token.subject(userA.toString()))))
