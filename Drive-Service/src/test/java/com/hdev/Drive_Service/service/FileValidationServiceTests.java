@@ -46,7 +46,7 @@ class FileValidationServiceTests {
 
     @Test
     void sanitizeFilenameRejectsNamesLongerThan255Characters() {
-        String filename = "a".repeat(251) + ".pdf";
+        String filename = "a".repeat(252) + ".pdf";
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
                 () -> service.sanitizeFilename(filename)
