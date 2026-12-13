@@ -8,8 +8,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.oauth2.jwt.BadJwtException;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -59,6 +60,80 @@ class DriveControllerSecurityTest {
 
         verify(driveService).list(null, authenticatedUser);
         verify(driveService, never()).list(null, attackerChosenUser);
+    }
+
+    @Test
+    void derivesFolderOwnerFromJwtSubject() throws Exception {
+        UUID authenticatedUser = UUID.randomUUID();
+        UUID attackerChosenUser = UUID.randomUUID();
+        UUID parentId = UUID.randomUUID();
+
+        when(driveService.createFolder("Private", parentId, authenticatedUser))
+                .thenReturn(new DriveItem(
+                        "Private",
+                        authenticatedUser,
+                        parentId,
+                        DriveItem.Kind.FOLDER,
+                        0,
+                        null
+                ));
+
+        mockMvc.perform(post("/api/folders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name": "Private",
+                                  "parentId": "%s",
+                                  "ownerId": "%s"
+                                }
+                                """.formatted(parentId, attackerChosenUser))
+                        .with(jwt().jwt(token ->
+                                token.subject(authenticatedUser.toString())
+                        )))
+                .andExpect(status().isCreated());
+
+        verify(driveService).createFolder("Private", parentId, authenticatedUser);
+        verify(driveService, never()).createFolder(
+                "Private", parentId, attackerChosenUser
+        );
+    }
+
+    @Test
+    void derivesUploadOwnerFromJwtSubject() throws Exception {
+        UUID authenticatedUser = UUID.randomUUID();
+        UUID attackerChosenUser = UUID.randomUUID();
+        UUID parentId = UUID.randomUUID();
+
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                "notes.txt",
+                "text/plain",
+                "private file".getBytes()
+        );
+
+        when(driveService.upload(any(), eq(parentId), eq(authenticatedUser)))
+                .thenReturn(new DriveItem(
+                        "notes.txt",
+                        authenticatedUser,
+                        parentId,
+                        DriveItem.Kind.FILE,
+                        12,
+                        "text/plain"
+                ));
+
+        mockMvc.perform(multipart("/api/files")
+                        .file(file)
+                        .param("parentId", parentId.toString())
+                        .param("ownerId", attackerChosenUser.toString())
+                        .with(jwt().jwt(token ->
+                                token.subject(authenticatedUser.toString())
+                        )))
+                .andExpect(status().isCreated());
+
+        verify(driveService).upload(any(), eq(parentId), eq(authenticatedUser));
+        verify(driveService, never()).upload(
+                any(), eq(parentId), eq(attackerChosenUser)
+        );
     }
 
     @Test
