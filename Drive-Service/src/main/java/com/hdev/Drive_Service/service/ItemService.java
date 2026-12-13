@@ -49,7 +49,18 @@ public class ItemService {
         }
 
         if (parentId != null) {
-            DriveItem parent = get(parentId, ownerId);
+            // Lock the parent until this child is persisted. This serializes
+            // child creation against folder deletion and prevents orphaned items.
+            DriveItem parent = itemRepository
+                    .lockByIdAndOwnerId(parentId, ownerId)
+                    .orElseThrow(ItemService::missing);
+
+            if (parent.getStatus() != DriveItem.Status.READY) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Parent folder is not available"
+                );
+            }
 
             if (parent.getKind() != DriveItem.Kind.FOLDER) {
                 throw new ResponseStatusException(
