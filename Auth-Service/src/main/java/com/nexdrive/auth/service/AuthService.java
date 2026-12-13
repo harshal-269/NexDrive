@@ -88,7 +88,7 @@ public class AuthService {
         return createAuthResponse(user);
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = ResponseStatusException.class)
     public AuthResponse refresh(String rawToken) {
 
         RefreshTokenService.RefreshTokenRotation rotation =
