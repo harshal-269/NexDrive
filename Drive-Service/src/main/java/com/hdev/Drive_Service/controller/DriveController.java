@@ -3,9 +3,12 @@ package com.hdev.Drive_Service.controller;
 
 import com.hdev.Drive_Service.dto.FileDownload;
 import com.hdev.Drive_Service.dto.FolderRequest;
+import com.hdev.Drive_Service.dto.StorageUsageResponse;
 import com.hdev.Drive_Service.model.DriveItem;
 import com.hdev.Drive_Service.service.DriveService;
+
 import jakarta.validation.Valid;
+
 import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -36,7 +39,12 @@ public class DriveController {
             @AuthenticationPrincipal Jwt jwt) {
 
         UUID ownerId = authenticatedUserId(jwt);
-        return drive.createFolder(request.name(), request.parentId(), ownerId);
+
+        return drive.createFolder(
+                request.name(),
+                request.parentId(),
+                ownerId
+        );
     }
 
     @GetMapping("/items")
@@ -57,7 +65,11 @@ public class DriveController {
             @RequestParam(required = false) UUID parentId,
             @AuthenticationPrincipal Jwt jwt) {
 
-        return drive.upload(file, parentId, authenticatedUserId(jwt));
+        return drive.upload(
+                file,
+                parentId,
+                authenticatedUserId(jwt)
+        );
     }
 
     @GetMapping("/files/download/{id}")
@@ -65,18 +77,25 @@ public class DriveController {
             @PathVariable UUID id,
             @AuthenticationPrincipal Jwt jwt) {
 
-        FileDownload download = drive.download(id, authenticatedUserId(jwt));
+        FileDownload download =
+                drive.download(id, authenticatedUserId(jwt));
 
         StreamingResponseBody responseBody = outputStream -> {
             try {
                 download.writeTo(outputStream);
             } catch (Exception exception) {
-                throw new IOException("Failed to stream file download", exception);
+                throw new IOException(
+                        "Failed to stream file download",
+                        exception
+                );
             } finally {
                 try {
                     download.close();
                 } catch (Exception exception) {
-                    throw new IOException("Failed to close downloaded file", exception);
+                    throw new IOException(
+                            "Failed to close downloaded file",
+                            exception
+                    );
                 }
             }
         };
@@ -85,7 +104,10 @@ public class DriveController {
                 .header(
                         HttpHeaders.CONTENT_DISPOSITION,
                         ContentDisposition.attachment()
-                                .filename(download.name(), StandardCharsets.UTF_8)
+                                .filename(
+                                        download.name(),
+                                        StandardCharsets.UTF_8
+                                )
                                 .build()
                                 .toString()
                 )
@@ -102,6 +124,16 @@ public class DriveController {
             @AuthenticationPrincipal Jwt jwt) {
 
         drive.delete(id, authenticatedUserId(jwt));
+    }
+
+    // Returns storage usage belonging only to the authenticated user.
+    @GetMapping("/storage/usage")
+    public StorageUsageResponse getStorageUsage(
+            @AuthenticationPrincipal Jwt jwt) {
+
+        UUID ownerId = authenticatedUserId(jwt);
+
+        return drive.getStorageUsage(ownerId);
     }
 
     private UUID authenticatedUserId(Jwt jwt) {

@@ -8,7 +8,12 @@ import {
 } from 'react-router-dom'
 
 import ExplorerLayout from './components/explorer/ExplorerLayout.jsx'
-import { createFolder, deleteItem, listItems, uploadFile } from './services/driveApi.js'
+import {
+  createFolder,
+  deleteItem,
+  listItems,
+  uploadFile
+} from './services/driveApi.js'
 
 import { AuthProvider, useAuth } from './auth/AuthContext.jsx'
 import ProtectedRoute from './auth/ProtectedRoute.jsx'
@@ -24,8 +29,11 @@ function DrivePage() {
   const [items, setItems] = useState([])
   const [folderStack, setFolderStack] = useState([])
   const currentFolder = folderStack.at(-1) ?? null
+
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [uploadProgress, setUploadProgress] = useState(null)
+
   const requestGeneration = useRef(0)
 
   const refresh = useCallback(async () => {
@@ -74,8 +82,42 @@ function DrivePage() {
   }
 
   async function handleUpload(file) {
-    await uploadFile(file, currentFolder?.id ?? null)
-    return refresh()
+    setUploadProgress({
+      fileName: file.name,
+      percentage: 0,
+      status: 'uploading'
+    })
+
+    try {
+      await uploadFile(
+        file,
+        currentFolder?.id ?? null,
+        (percentage) => {
+          setUploadProgress({
+            fileName: file.name,
+            percentage,
+            status: 'uploading'
+          })
+        }
+      )
+
+      setUploadProgress({
+        fileName: file.name,
+        percentage: 100,
+        status: 'success'
+      })
+
+      await refresh()
+    } catch (uploadError) {
+      setUploadProgress({
+        fileName: file.name,
+        percentage: 0,
+        status: 'error',
+        message: uploadError.message
+      })
+
+      throw uploadError
+    }
   }
 
   async function handleDelete(item) {
@@ -90,6 +132,7 @@ function DrivePage() {
       // The local session is cleared by AuthContext even if the server
       // cannot be reached. Continue to the login screen either way.
     }
+
     window.location.replace('/login')
   }
 
@@ -107,6 +150,7 @@ function DrivePage() {
       onLogout={handleLogout}
       loading={loading}
       error={error}
+      uploadProgress={uploadProgress}
     />
   )
 }

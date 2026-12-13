@@ -1,9 +1,16 @@
-import { request } from '../api/client.js'
+
+import {
+  request,
+  uploadRequestWithProgress
+} from '../api/client.js'
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024
 
 export async function listItems(parentId = null) {
-  const query = parentId ? `?parentId=${encodeURIComponent(parentId)}` : ''
+  const query = parentId
+    ? `?parentId=${encodeURIComponent(parentId)}`
+    : ''
+
   return (await request(`/api/items${query}`)).json()
 }
 
@@ -15,43 +22,87 @@ export async function createFolder(name, parentId = null) {
   })).json()
 }
 
-export async function uploadFile(file, parentId = null) {
+export async function uploadFile(file, parentId = null, onProgress) {
   if (!file) {
     throw new Error('Please select a file to upload.')
   }
 
   if (file.size > MAX_FILE_SIZE_BYTES) {
-    throw new Error('Maximum file size is 10 MB. Please choose a smaller file.')
+    throw new Error(
+      'Maximum file size is 10 MB. Please choose a smaller file.'
+    )
   }
 
   const formData = new FormData()
   formData.append('file', file)
-  const query = parentId ? `?parentId=${encodeURIComponent(parentId)}` : ''
-  return (await request(`/api/files${query}`, { method: 'POST', body: formData })).json()
+
+  const query = parentId
+    ? `?parentId=${encodeURIComponent(parentId)}`
+    : ''
+
+  const response = await uploadRequestWithProgress(
+    `/api/files${query}`,
+    formData,
+    onProgress
+  )
+
+  return response.json()
 }
 
 export async function downloadFile(item) {
-  const response = await request(`/api/files/download/${encodeURIComponent(item.id)}`)
+  const response = await request(
+    `/api/files/download/${encodeURIComponent(item.id)}`
+  )
+
   const objectUrl = URL.createObjectURL(await response.blob())
+
   const link = document.createElement('a')
   link.href = objectUrl
-  link.download = filenameFromDisposition(response.headers.get('Content-Disposition')) || item.name || 'download'
+  link.download =
+    filenameFromDisposition(
+      response.headers.get('Content-Disposition')
+    ) || item.name || 'download'
+
   document.body.append(link)
   link.click()
   link.remove()
+
   window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
+}
+
+export async function getFilePreview(item) {
+  const response = await request(
+    `/api/files/download/${encodeURIComponent(item.id)}`
+  )
+
+  return response.blob()
 }
 
 function filenameFromDisposition(header) {
   if (!header) return null
+
   const encoded = header.match(/filename\*=UTF-8''([^;]+)/i)
+
   if (encoded) {
-    try { return decodeURIComponent(encoded[1].trim().replace(/^"|"$/g, '')) } catch { /* Fall through to filename=. */ }
+    try {
+      return decodeURIComponent(
+        encoded[1].trim().replace(/^"|"$/g, '')
+      )
+    } catch {
+      // Fall through to filename=.
+    }
   }
+
   const plain = header.match(/filename="?([^";]+)"?/i)
   return plain?.[1]?.trim() || null
 }
 
 export async function deleteItem(id) {
-  await request(`/api/items/${encodeURIComponent(id)}`, { method: 'DELETE' })
+  await request(`/api/items/${encodeURIComponent(id)}`, {
+    method: 'DELETE'
+  })
+}
+
+export async function getStorageUsage() {
+  return (await request('/api/storage/usage')).json()
 }

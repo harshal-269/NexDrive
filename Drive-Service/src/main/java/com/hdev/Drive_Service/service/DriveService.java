@@ -1,7 +1,9 @@
+
 package com.hdev.Drive_Service.service;
 
 import com.hdev.Drive_Service.client.StorageClient;
 import com.hdev.Drive_Service.dto.FileDownload;
+import com.hdev.Drive_Service.dto.StorageUsageResponse;
 import com.hdev.Drive_Service.model.DriveItem;
 import feign.Response;
 import org.slf4j.Logger;
@@ -10,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+
 
 import java.util.List;
 import java.util.UUID;
@@ -52,11 +55,13 @@ public class DriveService {
             );
         }
 
-        // Validate the content and persist only a normalized, safe display name.
-        String verifiedMediaType = fileValidationService.validateAndDetect(file);
-        String safeFilename = fileValidationService.sanitizeFilename(
-                file.getOriginalFilename()
-        );
+        String verifiedMediaType =
+                fileValidationService.validateAndDetect(file);
+
+        String safeFilename =
+                fileValidationService.sanitizeFilename(
+                        file.getOriginalFilename()
+                );
 
         DriveItem item = itemService.create(
                 safeFilename,
@@ -82,6 +87,7 @@ public class DriveService {
                         cleanupFailure
                 );
             }
+
             throw e;
         }
     }
@@ -97,7 +103,12 @@ public class DriveService {
         }
 
         Response response = storageClient.get(id);
-        return new FileDownload(item.getName(), item.getSize(), response);
+
+        return new FileDownload(
+                item.getName(),
+                item.getSize(),
+                response
+        );
     }
 
     public void delete(UUID id, UUID ownerId) {
@@ -107,10 +118,16 @@ public class DriveService {
             if (item.getKind() == DriveItem.Kind.FILE) {
                 storageClient.delete(id);
             }
-            itemService.remove(id, ownerId);
+
+            itemService.remove(item.getId(), ownerId);
+
         } catch (RuntimeException e) {
             log.error("Could not delete Drive item {}", id, e);
             throw e;
         }
+    }
+
+    public StorageUsageResponse getStorageUsage(UUID ownerId) {
+        return itemService.getStorageUsage(ownerId);
     }
 }

@@ -1,3 +1,4 @@
+
 package com.hdev.Drive_Service.service;
 
 import com.hdev.Drive_Service.model.DriveItem;
@@ -8,6 +9,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+
+import com.hdev.Drive_Service.dto.StorageUsageResponse;
 
 import java.util.List;
 import java.util.UUID;
@@ -49,8 +52,6 @@ public class ItemService {
         }
 
         if (parentId != null) {
-            // Lock the parent until this child is persisted. This serializes
-            // child creation against folder deletion and prevents orphaned items.
             DriveItem parent = itemRepository
                     .lockByIdAndOwnerId(parentId, ownerId)
                     .orElseThrow(ItemService::missing);
@@ -87,6 +88,22 @@ public class ItemService {
     }
 
     /**
+     * Returns the total file storage currently recorded for an owner.
+     * PENDING and DELETING file records remain included until removed.
+     */
+    @Transactional
+    public long getStorageUsageBytes(UUID ownerId) {
+        requireOwner(ownerId);
+
+        Long usage = itemRepository.sumFileSizesByOwner(
+                ownerId,
+                DriveItem.Kind.FILE
+        );
+
+        return usage == null ? 0L : usage;
+    }
+
+    /**
      * The singleton lock serializes quota checks and metadata reservations.
      * PENDING rows are included in usage, so concurrent uploads cannot
      * reserve the same free capacity.
@@ -105,6 +122,7 @@ public class ItemService {
         if (requestedBytes > storageQuotaBytes
                 || currentUsage > storageQuotaBytes - requestedBytes) {
             long availableBytes = Math.max(0L, storageQuotaBytes - currentUsage);
+
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Storage quota exceeded. Available: "
@@ -240,4 +258,35 @@ public class ItemService {
                 "Item not found"
         );
     }
+
+    public StorageUsageResponse getStorageUsage(UUID ownerId) {
+        requireOwner(ownerId);
+
+        Long total = itemRepository.sumFileSizesByOwner(
+                ownerId,
+                DriveItem.Kind.FILE
+        );
+
+        long usedBytes = total == null ? 0L : total;
+
+        long availableBytes = Math.max(
+                0L,
+                storageQuotaBytes - usedBytes
+        );
+
+        double usagePercentage = storageQuotaBytes <= 0
+                ? 0.0
+                : Math.min(
+                100.0,
+                (usedBytes * 100.0) / storageQuotaBytes
+        );
+
+        return new StorageUsageResponse(
+                usedBytes,
+                storageQuotaBytes,
+                availableBytes,
+                usagePercentage
+        );
+    }
+
 }
