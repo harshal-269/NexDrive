@@ -64,7 +64,10 @@ public class EmailRegistrationService {
         validatePassword(request.password());
 
         if (userRepository.existsByEmail(email)) {
-            return;
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "An account with this email already exists. Sign in instead, or use Continue with Google if you created the account with Google."
+            );
         }
 
         Instant now = Instant.now();
@@ -73,7 +76,10 @@ public class EmailRegistrationService {
                 .orElse(null);
 
         if (pending != null && now.isBefore(pending.getResendAvailableAt())) {
-            return;
+            throw new ResponseStatusException(
+                    HttpStatus.TOO_MANY_REQUESTS,
+                    "A verification code was recently sent. Please wait before requesting another."
+            );
         }
 
         String rawCode = generateCode();
@@ -165,20 +171,28 @@ public class EmailRegistrationService {
         String email = normalizeEmail(rawEmail);
 
         if (userRepository.existsByEmail(email)) {
-            return;
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "An account with this email already exists. Sign in instead."
+            );
         }
 
         EmailVerificationCode pending = verificationRepository
                 .findByEmailForUpdate(email)
-                .orElse(null);
-
-        if (pending == null || Instant.now().isBefore(pending.getResendAvailableAt())) {
-            return;
-        }
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "There is no pending registration for this email. Start registration again."
+                ));
 
         Instant now = Instant.now();
-        String rawCode = generateCode();
+        if (now.isBefore(pending.getResendAvailableAt())) {
+            throw new ResponseStatusException(
+                    HttpStatus.TOO_MANY_REQUESTS,
+                    "Please wait until the 60-second resend cooldown has passed."
+            );
+        }
 
+        String rawCode = generateCode();
         pending.replace(
                 pending.getPasswordHash(),
                 hashCode(rawCode),
@@ -186,6 +200,7 @@ public class EmailRegistrationService {
                 now.plus(RESEND_COOLDOWN)
         );
 
+        verificationRepository.saveAndFlush(pending);
         emailDeliveryService.sendVerificationCode(email, rawCode);
     }
 
