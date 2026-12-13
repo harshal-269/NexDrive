@@ -4,7 +4,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest(properties = {
-        // Isolate the admin account from developer and deployment credentials.
+        // application.properties resolves these environment placeholders first.
+        // Supply both deployment-style variables and resolved properties so the
+        // test is independent of machine-specific credentials.
+        "NEXDRIVE_ADMIN_USERNAME=test-admin",
+        "NEXDRIVE_ADMIN_PASSWORD=test-admin-password",
         "nexdrive.admin.username=test-admin",
         "nexdrive.admin.password=test-admin-password",
 
