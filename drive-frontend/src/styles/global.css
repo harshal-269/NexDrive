@@ -267,3 +267,16 @@ button:disabled { opacity: .55; cursor: not-allowed !important; }
     font-size: 24px;
   }
 }
+
+
+/* Email verification feedback */
+.auth-notice {
+  padding: 11px 13px;
+  margin-bottom: 16px;
+  border: 1px solid #c9d5ff;
+  border-radius: 8px;
+  color: #334a9a;
+  background: #f1f4ff;
+  font-size: 13px;
+  line-height: 1.5;
+}
