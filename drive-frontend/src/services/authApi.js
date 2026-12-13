@@ -55,6 +55,14 @@ export function resendRegistrationOtp(email) {
   })
 }
 
+export function requestPasswordReset(email) {
+  return authRequest('/api/auth/password/forgot', { method: 'POST', body: JSON.stringify({ email }) })
+}
+
+export function confirmPasswordReset(email, otp, newPassword) {
+  return authRequest('/api/auth/password/reset', { method: 'POST', body: JSON.stringify({ email, otp, newPassword }) })
+}
+
 export function loginUser(email, password) {
   return authRequest('/api/auth/login', {
     method: 'POST',

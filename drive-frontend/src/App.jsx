@@ -15,6 +15,7 @@ import ProtectedRoute from './auth/ProtectedRoute.jsx'
 
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
+import ForgotPassword from './pages/ForgotPassword.jsx'
 import OAuthCallback from './pages/OAuthCallback.jsx'
 
 function DrivePage() {
@@ -85,9 +86,11 @@ function DrivePage() {
   async function handleLogout() {
     try {
       await logout()
-    } finally {
-      window.location.replace('/login')
+    } catch {
+      // The local session is cleared by AuthContext even if the server
+      // cannot be reached. Continue to the login screen either way.
     }
+    window.location.replace('/login')
   }
 
   return (
@@ -101,6 +104,7 @@ function DrivePage() {
       onUpload={handleUpload}
       onDelete={handleDelete}
       onRefresh={refresh}
+      onLogout={handleLogout}
       loading={loading}
       error={error}
     />
@@ -114,6 +118,7 @@ function AppRoutes() {
 
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/oauth/callback" element={<OAuthCallback />} />
 
       <Route element={<ProtectedRoute />}>
