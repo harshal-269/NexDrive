@@ -26,18 +26,17 @@ export default function Register() {
       return
     }
 
-    if (new TextEncoder().encode(password).length < 8 ||
-        new TextEncoder().encode(password).length > 72) {
+    const passwordBytes = new TextEncoder().encode(password).length
+    if (passwordBytes < 8 || passwordBytes > 72) {
       setError('Password must be between 8 and 72 UTF-8 bytes.')
       return
     }
 
     setLoading(true)
-
     try {
       await register(email.trim(), password)
       setStep('verify')
-      setNotice('If this email can be registered, a verification code has been sent. Check your inbox and spam folder.')
+      setNotice('Verification email submitted. Check your inbox and spam folder. The code expires in 5 minutes.')
     } catch (err) {
       setError(err.message)
     } finally {
@@ -49,7 +48,6 @@ export default function Register() {
     event.preventDefault()
     setError('')
     setLoading(true)
-
     try {
       await verifyRegistration(email.trim(), otp.trim())
       navigate('/drive', { replace: true })
@@ -64,10 +62,9 @@ export default function Register() {
     setError('')
     setNotice('')
     setLoading(true)
-
     try {
       await resendRegistrationCode(email.trim())
-      setNotice('If a pending registration exists, a new code will be sent when eligible. Check your inbox and spam folder.')
+      setNotice('A new verification email was submitted. Check your inbox and spam folder.')
     } catch (err) {
       setError(err.message)
     } finally {
@@ -99,7 +96,7 @@ export default function Register() {
                 type="email"
                 placeholder="you@example.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(event) => setEmail(event.target.value)}
                 autoComplete="email"
                 maxLength={254}
                 required
@@ -111,7 +108,7 @@ export default function Register() {
                 type="password"
                 placeholder="At least 8 characters"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(event) => setPassword(event.target.value)}
                 autoComplete="new-password"
                 minLength={8}
                 required
@@ -123,7 +120,7 @@ export default function Register() {
                 type="password"
                 placeholder="Re-enter your password"
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                onChange={(event) => setConfirmPassword(event.target.value)}
                 autoComplete="new-password"
                 required
               />
@@ -164,7 +161,7 @@ export default function Register() {
                 autoComplete="one-time-code"
                 placeholder="000000"
                 value={otp}
-                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                onChange={(event) => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))}
                 pattern="[0-9]{6}"
                 maxLength={6}
                 required
