@@ -85,9 +85,11 @@ function DrivePage() {
   async function handleLogout() {
     try {
       await logout()
-    } finally {
-      window.location.replace('/login')
+    } catch {
+      // The local session is cleared by AuthContext even if the server
+      // cannot be reached. Continue to the login screen either way.
     }
+    window.location.replace('/login')
   }
 
   return (
@@ -101,6 +103,7 @@ function DrivePage() {
       onUpload={handleUpload}
       onDelete={handleDelete}
       onRefresh={refresh}
+      onLogout={handleLogout}
       loading={loading}
       error={error}
     />
