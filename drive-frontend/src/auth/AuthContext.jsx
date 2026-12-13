@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useCallback,
@@ -27,6 +26,7 @@ export function AuthProvider({ children }) {
   const [isInitializing, setIsInitializing] = useState(true)
 
   const accessTokenRef = useRef(null)
+  const refreshPromiseRef = useRef(null)
 
   const saveSession = useCallback((authResponse) => {
     accessTokenRef.current = authResponse.accessToken
@@ -58,21 +58,40 @@ export function AuthProvider({ children }) {
     return response
   }, [saveSession])
 
+  // A refresh token is single-use. Share one in-flight rotation across all
+  // simultaneous 401 responses so parallel requests cannot trigger replay
+  // detection and revoke the entire token family.
   const refresh = useCallback(async () => {
-    const refreshToken = sessionStorage.getItem(REFRESH_TOKEN_KEY)
-
-    if (!refreshToken) {
-      clearSession()
-      return false
+    if (refreshPromiseRef.current) {
+      return refreshPromiseRef.current
     }
 
+    const operation = (async () => {
+      const refreshToken = sessionStorage.getItem(REFRESH_TOKEN_KEY)
+
+      if (!refreshToken) {
+        clearSession()
+        return false
+      }
+
+      try {
+        const response = await refreshSession(refreshToken)
+        saveSession(response)
+        return true
+      } catch {
+        clearSession()
+        return false
+      }
+    })()
+
+    refreshPromiseRef.current = operation
+
     try {
-      const response = await refreshSession(refreshToken)
-      saveSession(response)
-      return true
-    } catch {
-      clearSession()
-      return false
+      return await operation
+    } finally {
+      if (refreshPromiseRef.current === operation) {
+        refreshPromiseRef.current = null
+      }
     }
   }, [clearSession, saveSession])
 
@@ -103,20 +122,10 @@ export function AuthProvider({ children }) {
     let active = true
 
     async function initialize() {
-      const refreshToken = sessionStorage.getItem(REFRESH_TOKEN_KEY)
-
-      if (refreshToken) {
-        try {
-          const response = await refreshSession(refreshToken)
-
-          if (active) {
-            saveSession(response)
-          }
-        } catch {
-          if (active) {
-            clearSession()
-          }
-        }
+      // Reuse the same single-flight rotation path as API 401 handling. This
+      // also prevents duplicate refreshes during React StrictMode effect replay.
+      if (sessionStorage.getItem(REFRESH_TOKEN_KEY)) {
+        await refresh()
       }
 
       if (active) {
@@ -129,7 +138,7 @@ export function AuthProvider({ children }) {
     return () => {
       active = false
     }
-  }, [clearSession, saveSession])
+  }, [refresh])
 
   const value = useMemo(() => ({
     accessToken,
