@@ -26,7 +26,7 @@ public class EmailDeliveryService {
         this.fromAddress = fromAddress;
     }
 
-    public void sendVerificationCode(String recipient, String code) {
+    public void sendPasswordResetCode(String recipient, String code) {\n        sendCode(recipient, code, "NexDrive - Password Reset", """\n                Hello,\n\n                We received a request to set or reset your NexDrive password.\n\n                Your password reset OTP is: %s\n\n                This OTP is valid for 5 minutes.\n\n                If you did not request this change, ignore this email. Your existing password remains unchanged.\n\n                Regards,\n                NexDrive Team\n                """.formatted(code));\n    }\n\n    public void sendVerificationCode(String recipient, String code) {\n        sendCode(recipient, code, "NexDrive - Email Verification", """\n                Hello,\n\n                Welcome to NexDrive!\n\n                Your email verification OTP is: %s\n\n                This OTP is valid for 5 minutes.\n\n                Please do not share this OTP with anyone.\n\n                If you did not request this verification, please ignore this email.\n\n                Regards,\n                NexDrive Team\n                """.formatted(code));\n    }\n\n    private void sendCode(String recipient, String code, String subject, String body) {
         JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
 
         if (mailSender == null || fromAddress.isBlank()) {
