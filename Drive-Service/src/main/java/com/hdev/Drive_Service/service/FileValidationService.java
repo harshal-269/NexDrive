@@ -7,12 +7,13 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
+import java.text.Normalizer;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * Upload allow-list and content-signature validation.
+ * Upload allow-list, safe display filename handling, and content-signature validation.
  * Never trusts the browser-supplied Content-Type.
  */
 @Service
@@ -46,12 +47,8 @@ public class FileValidationService {
             );
         }
 
-        String filename = file.getOriginalFilename();
-        if (filename == null || filename.isBlank()) {
-            throw badRequest("File name is required");
-        }
-
-        String normalized = filename.trim().toLowerCase(Locale.ROOT);
+        String filename = sanitizeFilename(file.getOriginalFilename());
+        String normalized = filename.toLowerCase(Locale.ROOT);
         int dot = normalized.lastIndexOf('.');
         if (dot <= 0 || dot == normalized.length() - 1) {
             throw badRequest("File extension is missing or not supported");
@@ -77,6 +74,64 @@ public class FileValidationService {
                     exception
             );
         }
+    }
+
+    /**
+     * Converts a client-supplied filename into a safe display name.
+     * Physical storage always uses a server-generated UUID, never this value.
+     */
+    public String sanitizeFilename(String originalFilename) {
+        if (originalFilename == null || originalFilename.isBlank()) {
+            throw badRequest("File name is required");
+        }
+
+        String normalized = Normalizer.normalize(
+                originalFilename,
+                Normalizer.Form.NFC
+        );
+
+        // Browsers may send a full Windows or Unix path instead of a basename.
+        int separator = Math.max(
+                normalized.lastIndexOf('/'),
+                normalized.lastIndexOf('\\')
+        );
+        String basename = normalized.substring(separator + 1);
+
+        StringBuilder safe = new StringBuilder(basename.length());
+        for (int offset = 0; offset < basename.length();) {
+            int codePoint = basename.codePointAt(offset);
+            offset += Character.charCount(codePoint);
+
+            int type = Character.getType(codePoint);
+            if (Character.isISOControl(codePoint)
+                    || type == Character.FORMAT
+                    || type == Character.LINE_SEPARATOR
+                    || type == Character.PARAGRAPH_SEPARATOR) {
+                continue;
+            }
+
+            safe.appendCodePoint(codePoint);
+        }
+
+        String result = safe.toString().trim();
+
+        // Windows ignores trailing dots/spaces; remove them to avoid ambiguous names.
+        int end = result.length();
+        while (end > 0 && (result.charAt(end - 1) == '.' || result.charAt(end - 1) == ' ')) {
+            end--;
+        }
+        result = result.substring(0, end);
+
+        if (result.isBlank()
+                || result.equals(".")
+                || result.equals("..")
+                || result.length() > 255
+                || result.indexOf('/') >= 0
+                || result.indexOf('\\') >= 0) {
+            throw badRequest("Use a valid file name up to 255 characters");
+        }
+
+        return result;
     }
 
     private static ResponseStatusException badRequest(String message) {
