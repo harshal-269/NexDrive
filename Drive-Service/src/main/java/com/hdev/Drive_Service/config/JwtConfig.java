@@ -1,11 +1,12 @@
-
 package com.hdev.Drive_Service.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
@@ -45,16 +46,31 @@ public class JwtConfig {
     @Bean
     public JwtDecoder jwtDecoder(
             RSAPublicKey jwtPublicKey,
-            @Value("${nexdrive.jwt.issuer}") String issuer
+            @Value("${nexdrive.jwt.issuer}") String issuer,
+            @Value("${nexdrive.jwt.audience}") String audience
     ) {
 
         NimbusJwtDecoder decoder = NimbusJwtDecoder
                 .withPublicKey(jwtPublicKey)
                 .build();
 
+        OAuth2TokenValidator<Jwt> audienceValidator = jwt -> {
+            if (jwt.getAudience() != null && jwt.getAudience().contains(audience)) {
+                return OAuth2TokenValidatorResult.success();
+            }
+
+            OAuth2Error error = new OAuth2Error(
+                    "invalid_token",
+                    "The access token is not intended for this service",
+                    null
+            );
+            return OAuth2TokenValidatorResult.failure(error);
+        };
+
         OAuth2TokenValidator<Jwt> validator =
                 new DelegatingOAuth2TokenValidator<>(
-                        JwtValidators.createDefaultWithIssuer(issuer)
+                        JwtValidators.createDefaultWithIssuer(issuer),
+                        audienceValidator
                 );
 
         decoder.setJwtValidator(validator);
