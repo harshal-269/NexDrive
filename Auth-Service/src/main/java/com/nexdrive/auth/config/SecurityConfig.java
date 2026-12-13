@@ -45,6 +45,8 @@ public class SecurityConfig {
                                 "/api/auth/register",
                                 "/api/auth/register/verify",
                                 "/api/auth/register/resend",
+                                "/api/auth/password/forgot",
+                                "/api/auth/password/reset",
                                 "/api/auth/login",
                                 "/api/auth/refresh",
                                 "/api/auth/logout",
