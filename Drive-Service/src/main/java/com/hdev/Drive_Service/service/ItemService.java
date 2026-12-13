@@ -1,9 +1,10 @@
-
 package com.hdev.Drive_Service.service;
 
 import com.hdev.Drive_Service.model.DriveItem;
 import com.hdev.Drive_Service.repo.ItemRepository;
+import com.hdev.Drive_Service.repo.StorageQuotaLockRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -15,9 +16,17 @@ import java.util.UUID;
 public class ItemService {
 
     private final ItemRepository itemRepository;
+    private final StorageQuotaLockRepository quotaLockRepository;
+    private final long storageQuotaBytes;
 
-    public ItemService(ItemRepository itemRepository) {
+    public ItemService(
+            ItemRepository itemRepository,
+            StorageQuotaLockRepository quotaLockRepository,
+            @Value("${nexdrive.storage.quota-bytes:524288000}") long storageQuotaBytes
+    ) {
         this.itemRepository = itemRepository;
+        this.quotaLockRepository = quotaLockRepository;
+        this.storageQuotaBytes = storageQuotaBytes;
     }
 
     @Transactional
@@ -32,6 +41,13 @@ public class ItemService {
         validateName(name);
         requireOwner(ownerId);
 
+        if (size < 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "File size cannot be negative"
+            );
+        }
+
         if (parentId != null) {
             DriveItem parent = get(parentId, ownerId);
 
@@ -41,6 +57,10 @@ public class ItemService {
                         "Parent must be a folder"
                 );
             }
+        }
+
+        if (kind == DriveItem.Kind.FILE) {
+            reserveStorageQuota(ownerId, size);
         }
 
         DriveItem item = new DriveItem(
@@ -53,6 +73,34 @@ public class ItemService {
         );
 
         return itemRepository.saveAndFlush(item);
+    }
+
+    /**
+     * The singleton lock serializes quota checks and metadata reservations.
+     * PENDING rows are included in usage, so concurrent uploads cannot
+     * reserve the same free capacity.
+     */
+    private void reserveStorageQuota(UUID ownerId, long requestedBytes) {
+        quotaLockRepository.lockById(1)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Storage quota lock is not initialized"
+                ));
+
+        long currentUsage = itemRepository.sumFileSizesByOwner(
+                ownerId,
+                DriveItem.Kind.FILE
+        );
+
+        if (requestedBytes > storageQuotaBytes
+                || currentUsage > storageQuotaBytes - requestedBytes) {
+            long availableBytes = Math.max(0L, storageQuotaBytes - currentUsage);
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Storage quota exceeded. Available: "
+                            + availableBytes + " bytes; requested: "
+                            + requestedBytes + " bytes."
+            );
+        }
     }
 
     @Transactional
