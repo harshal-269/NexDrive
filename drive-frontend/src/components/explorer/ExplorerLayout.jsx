@@ -163,9 +163,9 @@ export default function ExplorerLayout({
         {!currentFolder && (
           <section className="dashboard-welcome">
             <div className="welcome-copy">
-              <span className="welcome-eyebrow"><span /> YOUR PERSONAL CLOUD</span>
-              <h1>Everything you need.<br /><em>All in one place.</em></h1>
-              <p>Keep your files organised, accessible, and always within reach.</p>
+              <span className="welcome-eyebrow"><span /> WORKSPACE</span>
+              <h1>Your files, organised.<br /><em>Ready when you are.</em></h1>
+              <p>Upload, find, and manage your files from one secure workspace.</p>
               <div className="welcome-actions">
                 <Button onClick={() => inputRef.current?.click()} disabled={busy || loggingOut}>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5.5h14V14" /></svg>
@@ -185,7 +185,7 @@ export default function ExplorerLayout({
 
         <div className="main-toolbar">
           <div className="toolbar-heading">
-            <span className="section-kicker">{currentFolder ? 'FOLDER' : 'YOUR LIBRARY'}</span>
+            <span className="section-kicker">{currentFolder ? 'FOLDER' : 'FILES & FOLDERS'}</span>
             <h2>{currentFolder?.name || 'My Drive'}</h2>
           </div>
           <div className="toolbar-actions">
