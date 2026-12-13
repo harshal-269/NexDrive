@@ -11,6 +11,8 @@ import {
 import {
   loginUser,
   registerUser,
+  verifyRegistrationOtp,
+  resendRegistrationOtp,
   refreshSession,
   logoutUser,
   exchangeOAuthCode,
@@ -46,11 +48,19 @@ export function AuthProvider({ children }) {
     return response
   }, [saveSession])
 
-  const register = useCallback(async (email, password) => {
-    const response = await registerUser(email, password)
+  const register = useCallback((email, password) => {
+    return registerUser(email, password)
+  }, [])
+
+  const verifyRegistration = useCallback(async (email, otp) => {
+    const response = await verifyRegistrationOtp(email, otp)
     saveSession(response)
     return response
   }, [saveSession])
+
+  const resendRegistrationCode = useCallback((email) => {
+    return resendRegistrationOtp(email)
+  }, [])
 
   const completeGoogleLogin = useCallback(async (code) => {
     const response = await exchangeOAuthCode(code)
@@ -122,8 +132,6 @@ export function AuthProvider({ children }) {
     let active = true
 
     async function initialize() {
-      // Reuse the same single-flight rotation path as API 401 handling. This
-      // also prevents duplicate refreshes during React StrictMode effect replay.
       if (sessionStorage.getItem(REFRESH_TOKEN_KEY)) {
         await refresh()
       }
@@ -146,6 +154,8 @@ export function AuthProvider({ children }) {
     isInitializing,
     login,
     register,
+    verifyRegistration,
+    resendRegistrationCode,
     logout,
     refresh,
     completeGoogleLogin,
@@ -154,6 +164,8 @@ export function AuthProvider({ children }) {
     isInitializing,
     login,
     register,
+    verifyRegistration,
+    resendRegistrationCode,
     logout,
     refresh,
     completeGoogleLogin,
