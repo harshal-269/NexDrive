@@ -1,4 +1,3 @@
-
 package com.hdev.Drive_Service.service;
 
 import com.hdev.Drive_Service.client.StorageClient;
@@ -23,24 +22,21 @@ public class DriveService {
 
     private final ItemService itemService;
     private final StorageClient storageClient;
+    private final FileValidationService fileValidationService;
 
-    public DriveService(ItemService itemService, StorageClient client) {
+    public DriveService(
+            ItemService itemService,
+            StorageClient client,
+            FileValidationService fileValidationService
+    ) {
         this.itemService = itemService;
         this.storageClient = client;
+        this.fileValidationService = fileValidationService;
     }
 
-    public DriveItem createFolder(
-            String name,
-            UUID parentId,
-            UUID ownerId
-    ) {
+    public DriveItem createFolder(String name, UUID parentId, UUID ownerId) {
         return itemService.create(
-                name,
-                ownerId,
-                parentId,
-                DriveItem.Kind.FOLDER,
-                0,
-                null
+                name, ownerId, parentId, DriveItem.Kind.FOLDER, 0, null
         );
     }
 
@@ -48,11 +44,7 @@ public class DriveService {
         return itemService.list(parentId, ownerId);
     }
 
-    public DriveItem upload(
-            MultipartFile file,
-            UUID parentId,
-            UUID ownerId
-    ) {
+    public DriveItem upload(MultipartFile file, UUID parentId, UUID ownerId) {
         if (file == null || file.isEmpty()) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -60,13 +52,16 @@ public class DriveService {
             );
         }
 
+        // Validate before creating metadata or sending bytes to Storage-Service.
+        String verifiedMediaType = fileValidationService.validateAndDetect(file);
+
         DriveItem item = itemService.create(
                 file.getOriginalFilename(),
                 ownerId,
                 parentId,
                 DriveItem.Kind.FILE,
                 file.getSize(),
-                file.getContentType()
+                verifiedMediaType
         );
 
         try {
@@ -77,7 +72,6 @@ public class DriveService {
             try {
                 storageClient.delete(item.getId());
                 itemService.remove(item.getId(), ownerId);
-
             } catch (RuntimeException cleanupFailure) {
                 log.warn(
                         "Pending upload {} needs cleanup",
@@ -85,7 +79,6 @@ public class DriveService {
                         cleanupFailure
                 );
             }
-
             throw e;
         }
     }
@@ -101,12 +94,7 @@ public class DriveService {
         }
 
         Response response = storageClient.get(id);
-
-        return new FileDownload(
-                item.getName(),
-                item.getSize(),
-                response
-        );
+        return new FileDownload(item.getName(), item.getSize(), response);
     }
 
     public void delete(UUID id, UUID ownerId) {
@@ -116,9 +104,7 @@ public class DriveService {
             if (item.getKind() == DriveItem.Kind.FILE) {
                 storageClient.delete(id);
             }
-
             itemService.remove(id, ownerId);
-
         } catch (RuntimeException e) {
             log.error("Could not delete Drive item {}", id, e);
             throw e;
