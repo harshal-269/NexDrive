@@ -1,3 +1,4 @@
+
 package com.hdev.Drive_Service.service;
 
 import com.hdev.Drive_Service.model.DriveItem;
@@ -60,7 +61,9 @@ class ItemServiceOwnershipTest {
         );
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+
         verify(itemRepository).findByIdAndOwnerId(foreignFolderId, attackerId);
+
         verify(itemRepository, never())
                 .findByParentIdAndOwnerIdAndStatusOrderByNameAsc(
                         any(), any(), any()
@@ -72,8 +75,8 @@ class ItemServiceOwnershipTest {
         UUID foreignFolderId = UUID.randomUUID();
         UUID attackerId = UUID.randomUUID();
 
-        when(itemRepository.lockByIdAndOwnerId(foreignFolderId, attackerId))
-                .thenReturn(Optional.empty());
+        when(itemRepository.acquireItemLock(foreignFolderId, attackerId))
+                .thenReturn(0);
 
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
@@ -88,7 +91,8 @@ class ItemServiceOwnershipTest {
         );
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
-        verify(itemRepository).lockByIdAndOwnerId(foreignFolderId, attackerId);
+
+        verify(itemRepository).acquireItemLock(foreignFolderId, attackerId);
         verify(itemRepository, never()).saveAndFlush(any(DriveItem.class));
     }
 
@@ -97,8 +101,8 @@ class ItemServiceOwnershipTest {
         UUID foreignItemId = UUID.randomUUID();
         UUID attackerId = UUID.randomUUID();
 
-        when(itemRepository.lockByIdAndOwnerId(foreignItemId, attackerId))
-                .thenReturn(Optional.empty());
+        when(itemRepository.acquireItemLock(foreignItemId, attackerId))
+                .thenReturn(0);
 
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
@@ -106,7 +110,8 @@ class ItemServiceOwnershipTest {
         );
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
-        verify(itemRepository).lockByIdAndOwnerId(foreignItemId, attackerId);
+
+        verify(itemRepository).acquireItemLock(foreignItemId, attackerId);
         verify(itemRepository, never()).deleteByIdAndOwnerId(any(), any());
     }
 
@@ -125,6 +130,7 @@ class ItemServiceOwnershipTest {
     void getRejectsItemsThatAreNotReady() {
         UUID ownerId = UUID.randomUUID();
         UUID itemId = UUID.randomUUID();
+
         DriveItem pendingFile = new DriveItem(
                 "pending.pdf",
                 ownerId,

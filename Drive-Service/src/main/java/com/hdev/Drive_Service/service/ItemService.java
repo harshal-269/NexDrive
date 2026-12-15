@@ -52,9 +52,7 @@ public class ItemService {
         }
 
         if (parentId != null) {
-            DriveItem parent = itemRepository
-                    .lockByIdAndOwnerId(parentId, ownerId)
-                    .orElseThrow(ItemService::missing);
+            DriveItem parent = lockItemByIdAndOwnerId(parentId, ownerId);
 
             if (parent.getStatus() != DriveItem.Status.READY) {
                 throw new ResponseStatusException(
@@ -108,20 +106,31 @@ public class ItemService {
      * PENDING rows are included in usage, so concurrent uploads cannot
      * reserve the same free capacity.
      */
-    private void reserveStorageQuota(UUID ownerId, long requestedBytes) {
-        quotaLockRepository.lockById(1)
-                .orElseThrow(() -> new IllegalStateException(
-                        "Storage quota lock is not initialized"
-                ));
 
-        long currentUsage = itemRepository.sumFileSizesByOwner(
+    private void reserveStorageQuota(UUID ownerId, long requestedBytes) {
+
+        int lockedRows = quotaLockRepository.acquireQuotaLock(1);
+
+        if (lockedRows != 1) {
+            throw new IllegalStateException(
+                    "Storage quota lock is not initialized"
+            );
+        }
+
+        Long usage = itemRepository.sumFileSizesByOwner(
                 ownerId,
                 DriveItem.Kind.FILE
         );
 
+        long currentUsage = usage == null ? 0L : usage;
+
         if (requestedBytes > storageQuotaBytes
                 || currentUsage > storageQuotaBytes - requestedBytes) {
-            long availableBytes = Math.max(0L, storageQuotaBytes - currentUsage);
+
+            long availableBytes = Math.max(
+                    0L,
+                    storageQuotaBytes - currentUsage
+            );
 
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -131,6 +140,7 @@ public class ItemService {
             );
         }
     }
+
 
     @Transactional
     public List<DriveItem> list(UUID parentId, UUID ownerId) {
@@ -177,9 +187,7 @@ public class ItemService {
     public DriveItem ready(UUID id, UUID ownerId) {
         requireOwner(ownerId);
 
-        DriveItem item = itemRepository
-                .lockByIdAndOwnerId(id, ownerId)
-                .orElseThrow(ItemService::missing);
+        DriveItem item = lockItemByIdAndOwnerId(id, ownerId);
 
         if (item.getStatus() != DriveItem.Status.PENDING) {
             throw new ResponseStatusException(
@@ -196,9 +204,7 @@ public class ItemService {
     public DriveItem delete(UUID id, UUID ownerId) {
         requireOwner(ownerId);
 
-        DriveItem item = itemRepository
-                .lockByIdAndOwnerId(id, ownerId)
-                .orElseThrow(ItemService::missing);
+        DriveItem item = lockItemByIdAndOwnerId(id, ownerId);
 
         if (item.getStatus() == DriveItem.Status.PENDING) {
             throw new ResponseStatusException(
@@ -224,6 +230,18 @@ public class ItemService {
         requireOwner(ownerId);
 
         itemRepository.deleteByIdAndOwnerId(id, ownerId);
+    }
+
+    private DriveItem lockItemByIdAndOwnerId(UUID id, UUID ownerId) {
+
+        int lockedRows = itemRepository.acquireItemLock(id, ownerId);
+
+        if (lockedRows != 1) {
+            throw missing();
+        }
+
+        return itemRepository.findByIdAndOwnerId(id, ownerId)
+                .orElseThrow(ItemService::missing);
     }
 
     private static void validateName(String name) {

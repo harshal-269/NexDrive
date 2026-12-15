@@ -83,12 +83,12 @@ public class RefreshTokenService {
 
         String tokenHash = hash(rawToken);
 
-        RefreshToken current = repository
-                .findByTokenHashForUpdate(tokenHash)
+        RefreshToken current = repository.findByTokenHash(tokenHash)
                 .orElseThrow(() -> unauthorized("Invalid refresh token"));
 
         Instant now = Instant.now();
 
+        // A previously revoked token being reused is a security event.
         if (current.isRevoked()) {
             revokeFamily(current.getFamilyId());
             throw unauthorized("Refresh token reuse detected");
@@ -96,18 +96,56 @@ public class RefreshTokenService {
 
         if (!now.isBefore(current.getExpiresAt())
                 || !now.isBefore(current.getSessionExpiresAt())) {
-            current.revoke(null);
+
+            repository.revokeIfActive(tokenHash, now, null);
+
             throw unauthorized("Refresh token expired");
         }
 
-        String replacement = createToken(
+        // Prepare a replacement token before atomically consuming
+        // the current token.
+        byte[] bytes = new byte[32];
+        secureRandom.nextBytes(bytes);
+
+        String replacement = Base64.getUrlEncoder()
+                .withoutPadding()
+                .encodeToString(bytes);
+
+        String replacementHash = hash(replacement);
+
+        // Only one concurrent request can revoke this active token.
+        int updated = repository.revokeIfActive(
+                tokenHash,
+                now,
+                replacementHash
+        );
+
+        if (updated != 1) {
+
+            // Reload after the atomic update cleared the persistence context.
+            RefreshToken latest = repository.findByTokenHash(tokenHash)
+                    .orElseThrow(() -> unauthorized("Invalid refresh token"));
+
+            if (latest.isRevoked()) {
+                revokeFamily(latest.getFamilyId());
+                throw unauthorized("Refresh token reuse detected");
+            }
+
+            throw unauthorized("Refresh token expired or invalid");
+        }
+
+        // Same family and absolute session expiry.
+        // If this save fails, the transaction rolls back the revocation.
+        RefreshToken replacementToken = new RefreshToken(
                 current.getUser(),
+                replacementHash,
                 current.getFamilyId(),
-                now.plus(idleDays, ChronoUnit.DAYS),
+                min(now.plus(idleDays, ChronoUnit.DAYS),
+                        current.getSessionExpiresAt()),
                 current.getSessionExpiresAt()
         );
 
-        current.revoke(hash(replacement));
+        repository.save(replacementToken);
 
         return new RefreshTokenRotation(current.getUser(), replacement);
     }
@@ -115,22 +153,30 @@ public class RefreshTokenService {
     @Transactional(noRollbackFor = ResponseStatusException.class)
     public void revoke(String rawToken) {
 
-        RefreshToken token = repository
-                .findByTokenHashForUpdate(hash(rawToken))
+        String tokenHash = hash(rawToken);
+        Instant now = Instant.now();
+
+        RefreshToken token = repository.findByTokenHash(tokenHash)
                 .orElse(null);
 
-        if (token != null && !token.isRevoked()) {
+        if (token == null) {
+            return;
+        }
+
+        // Revoke the family only if this token was still active.
+        int updated = repository.revokeIfActive(tokenHash, now, null);
+
+        if (updated == 1) {
             revokeFamily(token.getFamilyId());
         }
     }
 
     private void revokeFamily(UUID familyId) {
-        repository.findAllByFamilyIdForUpdate(familyId)
-                .forEach(token -> {
-                    if (!token.isRevoked()) {
-                        token.revoke(null);
-                    }
-                });
+        repository.revokeFamilyIfActive(familyId, Instant.now());
+    }
+
+    private Instant min(Instant first, Instant second) {
+        return first.isBefore(second) ? first : second;
     }
 
     private String hash(String rawToken) {
@@ -140,12 +186,18 @@ public class RefreshTokenService {
 
             return HexFormat.of().formatHex(digest);
         } catch (Exception exception) {
-            throw new IllegalStateException("Unable to hash refresh token", exception);
+            throw new IllegalStateException(
+                    "Unable to hash refresh token",
+                    exception
+            );
         }
     }
 
     private ResponseStatusException unauthorized(String message) {
-        return new ResponseStatusException(HttpStatus.UNAUTHORIZED, message);
+        return new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                message
+        );
     }
 
     public record RefreshTokenRotation(User user, String rawToken) {

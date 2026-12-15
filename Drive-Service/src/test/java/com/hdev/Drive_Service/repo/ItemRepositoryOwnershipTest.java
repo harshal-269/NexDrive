@@ -1,3 +1,4 @@
+
 package com.hdev.Drive_Service.repo;
 
 import com.hdev.Drive_Service.model.DriveItem;
@@ -7,7 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -35,6 +35,7 @@ class ItemRepositoryOwnershipTest {
         userAFolder = itemRepository.saveAndFlush(new DriveItem(
                 "A folder", userA, null, DriveItem.Kind.FOLDER, 0, null
         ));
+
         userBFolder = itemRepository.saveAndFlush(new DriveItem(
                 "B folder", userB, null, DriveItem.Kind.FOLDER, 0, null
         ));
@@ -46,6 +47,7 @@ class ItemRepositoryOwnershipTest {
     @Test
     void lookupByIdAndOwnerDoesNotReturnAnotherUsersItem() {
         assertTrue(itemRepository.findByIdAndOwnerId(userBFile.getId(), userA).isEmpty());
+
         assertEquals(
                 userBFile.getId(),
                 itemRepository.findByIdAndOwnerId(userBFile.getId(), userB)
@@ -82,11 +84,20 @@ class ItemRepositoryOwnershipTest {
     }
 
     @Test
-    void pessimisticLockLookupIsOwnerScoped() {
-        assertTrue(itemRepository.lockByIdAndOwnerId(userBFile.getId(), userA).isEmpty());
+    void atomicLockLookupIsOwnerScoped() {
+        assertEquals(
+                0,
+                itemRepository.acquireItemLock(userBFile.getId(), userA)
+        );
+
+        assertEquals(
+                1,
+                itemRepository.acquireItemLock(userBFile.getId(), userB)
+        );
+
         assertEquals(
                 userBFile.getId(),
-                itemRepository.lockByIdAndOwnerId(userBFile.getId(), userB)
+                itemRepository.findByIdAndOwnerId(userBFile.getId(), userB)
                         .orElseThrow()
                         .getId()
         );
@@ -98,6 +109,7 @@ class ItemRepositoryOwnershipTest {
                 120L,
                 itemRepository.sumFileSizesByOwner(userA, DriveItem.Kind.FILE)
         );
+
         assertEquals(
                 250L,
                 itemRepository.sumFileSizesByOwner(userB, DriveItem.Kind.FILE)
@@ -126,6 +138,7 @@ class ItemRepositoryOwnershipTest {
                 size,
                 "application/pdf"
         );
+
         file.setStatus(DriveItem.Status.READY);
         return itemRepository.saveAndFlush(file);
     }

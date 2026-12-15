@@ -17,7 +17,6 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.HexFormat;
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -64,7 +63,7 @@ public class RefreshTokenService {
         String oldHash = hashToken(rawToken);
 
         RefreshToken oldToken = repository
-                .findByTokenHashForUpdate(oldHash)
+                .findByTokenHash(oldHash)
                 .orElseThrow(RefreshTokenService::unauthorized);
 
         if (oldToken.isRevoked()) {
@@ -81,14 +80,37 @@ public class RefreshTokenService {
         if (now.isAfter(oldToken.getExpiresAt())
                 || now.isAfter(oldToken.getSessionExpiresAt())) {
 
-            oldToken.revoke(null);
+            repository.revokeIfActive(oldHash, now);
             throw unauthorized();
         }
 
         String newRawToken = generateRawToken();
         String newHash = hashToken(newRawToken);
 
-        oldToken.revoke(newHash);
+        int claimed = repository.claimForRotation(
+                oldHash,
+                newHash,
+                now
+        );
+
+        if (claimed != 1) {
+
+            // Another request may have rotated this token first.
+            RefreshToken currentToken = repository
+                    .findByTokenHash(oldHash)
+                    .orElseThrow(RefreshTokenService::unauthorized);
+
+            if (currentToken.isRevoked()) {
+                revokeFamily(currentToken.getFamilyId());
+
+                throw new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Refresh token reuse detected. Session revoked."
+                );
+            }
+
+            throw unauthorized();
+        }
 
         RefreshToken newToken = new RefreshToken(
                 oldToken.getUser(),
@@ -113,24 +135,18 @@ public class RefreshTokenService {
             return;
         }
 
-        repository.findByTokenHashForUpdate(hashToken(rawToken))
-                .ifPresent(token -> {
-                    if (!token.isRevoked()) {
-                        token.revoke(null);
-                    }
-                });
+        repository.revokeIfActive(
+                hashToken(rawToken),
+                Instant.now()
+        );
     }
 
     private void revokeFamily(UUID familyId) {
 
-        List<RefreshToken> tokens =
-                repository.findAllByFamilyIdForUpdate(familyId);
-
-        for (RefreshToken token : tokens) {
-            if (!token.isRevoked()) {
-                token.revoke(null);
-            }
-        }
+        repository.revokeActiveFamily(
+                familyId,
+                Instant.now()
+        );
     }
 
     private String generateRawToken() {

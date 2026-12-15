@@ -1,6 +1,8 @@
+
 package com.hdev.Storage_Service.repo;
 
 import com.hdev.Storage_Service.config.StorageProperties;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
@@ -17,7 +19,12 @@ import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 
 @Repository
-public class DataStore {
+@ConditionalOnProperty(
+        name = "storage.provider",
+        havingValue = "filesystem",
+        matchIfMissing = true
+)
+public class DataStore implements ObjectStorage {
 
     private final Path root;
 
@@ -33,11 +40,11 @@ public class DataStore {
         this.root = configuredRoot.toRealPath();
     }
 
+    @Override
     public void put(UUID id, InputStream input) throws IOException {
         Path target = objectPath(id);
 
-        // Do not silently overwrite an existing object. A UUID collision or
-        // unexpected duplicate write must not replace another stored object.
+        // Do not silently overwrite an existing object.
         if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
             throw new IOException("Storage object already exists");
         }
@@ -50,8 +57,6 @@ public class DataStore {
             try {
                 Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE);
             } catch (AtomicMoveNotSupportedException exception) {
-                // The temporary file is created inside root, so the fallback
-                // remains on the same filesystem and does not expose partial data.
                 Files.move(temporary, target);
             }
         } finally {
@@ -59,10 +64,10 @@ public class DataStore {
         }
     }
 
+    @Override
     public Resource get(UUID id) {
         Path path = objectPath(id);
 
-        // NOFOLLOW_LINKS prevents a planted symlink from being served as an object.
         if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
@@ -73,10 +78,10 @@ public class DataStore {
         return new FileSystemResource(path);
     }
 
+    @Override
     public void delete(UUID id) throws IOException {
         Path path = objectPath(id);
 
-        // Delete only the UUID entry itself; never traverse a symbolic link.
         if (Files.isSymbolicLink(path)) {
             throw new IOException("Storage object path must not be a symbolic link");
         }

@@ -72,7 +72,7 @@ public class EmailRegistrationService {
 
         Instant now = Instant.now();
         EmailVerificationCode pending = verificationRepository
-                .findByEmailForUpdate(email)
+                .findByEmail(email)
                 .orElse(null);
 
         if (pending != null && now.isBefore(pending.getResendAvailableAt())) {
@@ -112,7 +112,7 @@ public class EmailRegistrationService {
         String email = normalizeEmail(request.email());
 
         EmailVerificationCode pending = verificationRepository
-                .findByEmailForUpdate(email)
+                .findByEmail(email)
                 .orElseThrow(this::invalidCode);
 
         Instant now = Instant.now();
@@ -178,7 +178,7 @@ public class EmailRegistrationService {
         }
 
         EmailVerificationCode pending = verificationRepository
-                .findByEmailForUpdate(email)
+                .findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "There is no pending registration for this email. Start registration again."
