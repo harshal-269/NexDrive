@@ -1,9 +1,9 @@
+
 package com.hdev.Drive_Service.repo;
 
 import com.hdev.Drive_Service.model.DriveItem;
-import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -34,12 +34,23 @@ public interface ItemRepository extends JpaRepository<DriveItem, UUID> {
             @Param("kind") DriveItem.Kind kind
     );
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("""
-            select i from DriveItem i
-            where i.id = :id and i.ownerId = :ownerId
-            """)
-    Optional<DriveItem> lockByIdAndOwnerId(
+    /**
+     * Acquires a write lock on the item by incrementing its version.
+     */
+    @Modifying(
+            flushAutomatically = true,
+            clearAutomatically = true
+    )
+    @Query(
+            value = """
+                    UPDATE drive_items
+                    SET version = COALESCE(version, 0) + 1
+                    WHERE id = :id
+                      AND owner_id = :ownerId
+                    """,
+            nativeQuery = true
+    )
+    int acquireItemLock(
             @Param("id") UUID id,
             @Param("ownerId") UUID ownerId
     );

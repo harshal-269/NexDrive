@@ -46,15 +46,27 @@ public class OAuthCodeService {
 
     @Transactional
     public User consume(String rawCode) {
+
         OAuthAuthorizationCode code = repository
-                .findByHashForUpdate(hash(rawCode))
+                .findByHash(hash(rawCode))
                 .orElseThrow(() -> invalidCode());
 
         if (!code.isUsable()) {
             throw invalidCode();
         }
 
-        code.markUsed();
+        Instant now = Instant.now();
+
+        int updated = repository.markUsedIfAvailable(
+                code.getCodeHash(),
+                now,
+                now
+        );
+
+        if (updated != 1) {
+            throw invalidCode();
+        }
+
         return code.getUser();
     }
 
@@ -62,7 +74,9 @@ public class OAuthCodeService {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256")
                     .digest(value.getBytes(StandardCharsets.UTF_8));
+
             return HexFormat.of().formatHex(digest);
+
         } catch (Exception exception) {
             throw new IllegalStateException(exception);
         }

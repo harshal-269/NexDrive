@@ -18,6 +18,11 @@ public class EmailVerificationCode {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @Version
+    @Column(nullable = false)
+    private Long version;
+
+
     @Column(nullable = false, length = 254)
     private String email;
 

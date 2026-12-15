@@ -53,7 +53,8 @@ public class PasswordResetService {
         if (userRepository.findByEmail(email).isEmpty()) return;
 
         Instant now = Instant.now();
-        PasswordResetCode pending = resetRepository.findByEmailForUpdate(email).orElse(null);
+        PasswordResetCode pending =
+                resetRepository.findByEmail(email).orElse(null);
         if (pending != null && now.isBefore(pending.getResendAvailableAt())) return;
 
         String code = generateCode();
@@ -72,8 +73,9 @@ public class PasswordResetService {
     public void confirmReset(String rawEmail, String otp, String newPassword) {
         String email = normalizeEmail(rawEmail);
         validatePassword(newPassword);
-        PasswordResetCode pending = resetRepository.findByEmailForUpdate(email)
-                .orElseThrow(this::invalidCode);
+        PasswordResetCode pending =
+                resetRepository.findByEmail(email)
+                        .orElseThrow(this::invalidCode);
 
         Instant now = Instant.now();
         if (!now.isBefore(pending.getExpiresAt())) {

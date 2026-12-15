@@ -1,3 +1,4 @@
+
 package com.hdev.Storage_Service.controller;
 
 import com.hdev.Storage_Service.service.StorageService;
@@ -13,25 +14,31 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/internal/objects")
 public class StorageController {
+
     private final StorageService service;
 
     public StorageController(StorageService service) {
         this.service = service;
     }
 
-    @PutMapping(value = "/{id}",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Void> put(@PathVariable UUID id, @RequestPart("file")MultipartFile file) throws IOException{
-        service.put(id,file);
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Void> put(
+            @PathVariable UUID id,
+            @RequestPart("file") MultipartFile file
+    ) throws IOException {
+        service.put(id, file);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Resource> get(@PathVariable UUID id){
-        return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM).body(service.get(id));
+    public ResponseEntity<Resource> get(@PathVariable UUID id) throws IOException {
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(service.get(id));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Resource> delete(@PathVariable UUID id)throws IOException{
+    public ResponseEntity<Void> delete(@PathVariable UUID id) throws IOException {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }

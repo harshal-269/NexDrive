@@ -2,12 +2,13 @@
 package com.nexdrive.auth.repository;
 
 import com.nexdrive.auth.model.RefreshToken;
-import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.EntityGraph;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -15,23 +16,33 @@ import java.util.UUID;
 public interface RefreshTokenRepository
         extends JpaRepository<RefreshToken, UUID> {
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("""
-            select t from RefreshToken t
-            join fetch t.user
-            where t.tokenHash = :hash
-            """)
-    Optional<RefreshToken> findByTokenHashForUpdate(
-            @Param("hash") String hash
+    @EntityGraph(attributePaths = "user")
+    Optional<RefreshToken> findByTokenHash(String tokenHash);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = """
+            UPDATE refresh_tokens
+            SET revoked_at = :now,
+                replaced_by_token_hash = :replacementHash
+            WHERE token_hash = :hash
+              AND revoked_at IS NULL
+            """, nativeQuery = true)
+    int revokeIfActive(
+            @Param("hash") String hash,
+            @Param("now") Instant now,
+            @Param("replacementHash") String replacementHash
     );
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("""
-            select t from RefreshToken t
-            where t.familyId = :familyId
-            """)
-    List<RefreshToken> findAllByFamilyIdForUpdate(
-            @Param("familyId") UUID familyId
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = """
+            UPDATE refresh_tokens
+            SET revoked_at = :now
+            WHERE family_id = :familyId
+              AND revoked_at IS NULL
+            """, nativeQuery = true)
+    int revokeFamilyIfActive(
+            @Param("familyId") UUID familyId,
+            @Param("now") Instant now
     );
 
     List<RefreshToken> findAllByUserId(UUID userId);
