@@ -1,0 +1,53 @@
+.developer-footer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 26px;
+  padding: 14px 2px 4px;
+  border-top: 1px solid #e8eaed;
+  color: #80868b;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.developer-credit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.developer-credit a {
+  color: #245b91;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.developer-credit a:hover {
+  text-decoration: underline;
+}
+
+.developer-heart {
+  margin: 0 1px;
+  color: #c65b62;
+  font-size: 12px;
+}
+
+.developer-credit .developer-github-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 3px;
+  color: #5f6368;
+}
+
+.developer-github-link svg {
+  width: 15px;
+  height: 15px;
+}

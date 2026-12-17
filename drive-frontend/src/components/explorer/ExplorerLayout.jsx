@@ -9,6 +9,7 @@ import FileGrid from './FileGrid.jsx'
 import FileTable from './FileTable.jsx'
 import LoadingState from './LoadingState.jsx'
 import StorageUsageCard from './StorageUsageCard.jsx'
+import DeveloperFooter from '../ui/DeveloperFooter.jsx'
 
 const FILTERS = [
   { id: 'all', label: 'All files' },
@@ -774,10 +775,7 @@ async function openPreview(item) {
           )}
         </section>
 
-        <footer className="page-footer">
-          <span>© NexDrive</span>
-          <span>Personal cloud storage</span>
-        </footer>
+        <DeveloperFooter />
       </main>
 
       {preview && (

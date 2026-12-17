@@ -1,3 +1,4 @@
+import DeveloperFooter from '../components/ui/DeveloperFooter.jsx'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { confirmPasswordReset, requestPasswordReset } from '../services/authApi.js'
@@ -88,6 +89,7 @@ export default function ForgotPassword() {
         </>}
         {step !== 'complete' && <p className="auth-footer"><Link to="/login">Back to sign in</Link></p>}
       </section>
+      <DeveloperFooter />
     </main>
   )
 }
