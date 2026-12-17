@@ -1,3 +1,4 @@
+import DeveloperFooter from '../components/ui/DeveloperFooter.jsx'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.jsx'
@@ -201,6 +202,7 @@ export default function Register() {
           Already have an account? <Link to="/login">Sign in</Link>
         </p>
       </section>
+      <DeveloperFooter />
     </main>
   )
 }
