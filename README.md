@@ -1,148 +1,144 @@
-# NexDrive 🚀
+<!-- ======================= NEXDRIVE HEADER ======================= -->
 
-### Your files. Your space. Your control.
+<div align="center">
 
-NexDrive is a cloud-drive-style file management application built with **Java 21, Spring Boot microservices, and React 19**. It gives authenticated users a web workspace to upload, organize, preview, download, and manage files.
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,50:123B70,100:2563EB&height=220&section=header&text=NexDrive&fontSize=52&fontColor=FFFFFF&animation=fadeIn&fontAlignY=38&desc=Your%20files.%20Your%20space.%20Your%20control.&descAlignY=60&descSize=18" alt="NexDrive — Your files. Your space. Your control." />
 
-<p align="center">
-  <a href="https://nexdrive-20.vercel.app"><strong>🌐 Live Application</strong></a>
-  &nbsp;•&nbsp;
-  <a href="https://github.com/harshal-269/NexDrive"><strong>📦 Source Code</strong></a>
+<p>
+  <a href="https://nexdrive-20.vercel.app/drive"><img src="https://img.shields.io/badge/OPEN_LIVE_APP-2563EB?style=for-the-badge&logo=vercel&logoColor=white" alt="Open NexDrive live application" /></a>
+  <a href="https://github.com/harshal-269/NexDrive"><img src="https://img.shields.io/badge/SOURCE_CODE-161B22?style=for-the-badge&logo=github&logoColor=white" alt="NexDrive source code" /></a>
 </p>
 
-> **Project status: Deployed and live.** The frontend is hosted on Vercel, while Auth-Service, Drive-Service, and Storage-Service run as separate Render services. The application uses TiDB Cloud for relational data and Cloudflare R2 for object storage. Availability and cold-start times depend on the hosting plan.
+<img src="https://img.shields.io/badge/Status-Live-2EA44F?style=flat-square&logo=rocket&logoColor=white" alt="Live deployment status" />
+<img src="https://img.shields.io/badge/Architecture-Microservices-2563EB?style=flat-square" alt="Microservices architecture" />
+<img src="https://img.shields.io/badge/Backend-Spring_Boot-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot backend" />
+
+</div>
+
+---
+
+## 🌐 Live Application
+
+**Try NexDrive:** [https://nexdrive-20.vercel.app/drive](https://nexdrive-20.vercel.app/drive)
+
+The application frontend is deployed on **Vercel**. Its three Spring Boot backend services are deployed independently on **Render**.
+
+| Component | Platform | URL |
+|---|---|---|
+| **NexDrive Web App** | Vercel | [Open application](https://nexdrive-20.vercel.app/drive) |
+| Auth-Service | Render | [Open service](https://nexdrive-auth-service.onrender.com) · [Health](https://nexdrive-auth-service.onrender.com/actuator/health) |
+| Drive-Service | Render | [Open service](https://drive-service-919u.onrender.com) · [Health](https://drive-service-919u.onrender.com/actuator/health) |
+| Storage-Service | Render | [Open service](https://nexdrive-storage-service-xjcn.onrender.com) · [Health](https://nexdrive-storage-service-xjcn.onrender.com/actuator/health) |
+
+> **Hosting note:** Backend services currently run on Render's Free plan. Free web services may spin down after inactivity and can take time to wake on the next request. External uptime monitoring is configured, but uninterrupted availability is not guaranteed.
 
 ---
 
 ## ✨ Features
 
-### File workspace
-- User registration and login.
-- Upload and download files.
+### 📁 File management
+- Upload, download, and delete files.
 - Create and browse folders.
-- Delete files and folders.
-- Grid and list views.
+- Grid and list workspace views.
 - Search, filter, and sort files.
-- In-app previews for supported PDF, image, and text-based files.
+- Previews for supported PDF, image, and text files.
 - Upload progress feedback and storage-usage display.
-- Configured upload limit of **10 MB per file** and storage quota of **500 MiB per user**.
+- Configured **10 MB per-file upload limit** and **500 MiB per-user storage quota**.
 
-### Authentication and security
-- BCrypt password hashing.
+### 🔐 Authentication and security
+- User registration and login.
 - JWT authentication using RSA keys.
-- Access-token and refresh-token lifecycle, including refresh-token rotation and logout.
+- Access-token and refresh-token lifecycle with refresh-token rotation.
 - Google OAuth 2.0 integration.
+- BCrypt password hashing.
 - Protected frontend routes and user-associated file ownership checks.
 - Internal authentication between Drive-Service and Storage-Service.
 
-### Infrastructure
-- Independently deployable Spring Boot services with Dockerfiles.
-- TiDB Cloud for MySQL-compatible relational data.
+### ☁️ Cloud infrastructure
+- Three independently deployed Spring Boot application services.
+- TiDB Cloud for relational data.
 - Cloudflare R2 for object storage.
+- Dockerfiles for Auth-Service, Drive-Service, and Storage-Service.
 - Environment-based deployment configuration.
-- Local H2 and filesystem options where configured.
 
 ---
 
-## 🌐 Live deployment
+## 🏗️ System Architecture
 
-| Component | Hosting | Live URL |
-|---|---|---|
-| React Frontend | Vercel | [nexdrive-20.vercel.app](https://nexdrive-20.vercel.app) |
-| Auth-Service | Render | [nexdrive-auth-service.onrender.com](https://nexdrive-auth-service.onrender.com) |
-| Drive-Service | Render | [drive-service-919u.onrender.com](https://drive-service-919u.onrender.com) |
-| Storage-Service | Render | [nexdrive-storage-service-xjcn.onrender.com](https://nexdrive-storage-service-xjcn.onrender.com) |
-
-### Backend health checks
-
-| Service | Health endpoint |
-|---|---|
-| Auth-Service | [Check health](https://nexdrive-auth-service.onrender.com/actuator/health) |
-| Drive-Service | [Check health](https://drive-service-919u.onrender.com/actuator/health) |
-| Storage-Service | [Check health](https://nexdrive-storage-service-xjcn.onrender.com/actuator/health) |
-
-Health endpoints report service health; they do not independently verify every end-to-end application flow.
-
-**Hosting note:** The backend services currently use Render's Free plan. Free web services can spin down after inactivity and may take time to wake on the next request. External uptime monitoring is configured, but uninterrupted availability is not guaranteed.
-
----
-
-## 🏗️ Architecture
-
-NexDrive uses a React frontend backed by three independently deployed Spring Boot services.
+NexDrive follows a microservices architecture that separates identity, file management, and object storage responsibilities.
 
 ```mermaid
 flowchart TD
-    U[User / Browser] --> FE[React Frontend - Vercel]
-    FE --> AUTH[Auth-Service - Render]
-    FE --> DRIVE[Drive-Service - Render]
-    DRIVE --> STORAGE[Storage-Service - Render]
-    AUTH --> AUTHDB[(TiDB Cloud - Auth DB)]
-    DRIVE --> DRIVEDB[(TiDB Cloud - Drive DB)]
-    STORAGE --> R2[(Cloudflare R2 - Object Storage)]
+    USER[User / Browser] --> FRONTEND[React Frontend<br/>Vercel]
+    FRONTEND --> AUTH[Auth-Service<br/>Spring Boot · Render]
+    FRONTEND --> DRIVE[Drive-Service<br/>Spring Boot · Render]
+    DRIVE --> STORAGE[Storage-Service<br/>Spring Boot · Render]
+    AUTH --> AUTHDB[(TiDB Cloud<br/>Auth Database)]
+    DRIVE --> DRIVEDB[(TiDB Cloud<br/>Drive Database)]
+    STORAGE --> R2[(Cloudflare R2<br/>Object Storage)]
 ```
 
 ### Backend services
 
 | Service | Local port | Responsibility |
 |---|---:|---|
-| Auth-Service | 8093 | Registration, login, JWT, refresh tokens, and Google OAuth |
-| Drive-Service | 8091 | File/folder APIs, metadata, ownership, and storage-usage operations |
-| Storage-Service | 8092 | Internal file upload, retrieval, and deletion |
+| **Auth-Service** | 8093 | Registration, login, JWT, refresh tokens, and Google OAuth |
+| **Drive-Service** | 8091 | File/folder APIs, metadata, ownership, and storage-usage operations |
+| **Storage-Service** | 8092 | Internal file upload, retrieval, and deletion |
 | Service Registry | 8761 | Eureka service discovery for the local architecture |
 | Admin Server | 1111 | Monitoring in the local architecture |
 
-Drive-Service communicates with Storage-Service through an internal HTTP client and shared internal authentication token. The deployed three-service setup uses a direct Storage-Service URL; Eureka and Spring Boot Admin are not required for this deployment.
-
-### Data and object storage
-- **TiDB Cloud:** MySQL-compatible relational database service. Auth-Service and Drive-Service use separate databases.
-- **Cloudflare R2:** Object storage for uploaded file contents.
-- **Local development:** H2 and local filesystem storage can be used where configured.
+In the deployed setup, Drive-Service communicates with Storage-Service using its configured service URL and internal authentication. Eureka and Spring Boot Admin are part of the local architecture and are not required for the deployed three-service request path.
 
 ---
 
-## 🛠️ Tech stack
+## 🛠️ Technology Stack
 
-**Backend**
-- Java 21, Spring Boot 4.1.1
-- Spring Security, Spring Data JPA / Hibernate
-- Spring Cloud Netflix Eureka, OpenFeign
-- OAuth 2.0, JWT with RSA, BCrypt
-- Maven
+<div align="center">
 
-**Frontend**
-- React 19
-- Vite
-- CSS
+**Backend Development**
 
-**Database and storage**
-- TiDB Cloud (MySQL-compatible)
-- H2 (local configuration)
-- Cloudflare R2
-- AWS SDK for S3-compatible object storage
+<img src="https://skillicons.dev/icons?i=java,spring,maven&theme=dark" alt="Java, Spring Boot, and Maven" />
 
-**Deployment and tools**
-- Docker, Render, Vercel
-- Git, GitHub, IntelliJ IDEA, Postman, npm
+<p>
+  <img src="https://img.shields.io/badge/Spring_Security-161B22?style=flat-square&logo=springsecurity&logoColor=6DB33F" alt="Spring Security" />
+  <img src="https://img.shields.io/badge/Spring_Data_JPA-161B22?style=flat-square&logo=spring&logoColor=6DB33F" alt="Spring Data JPA" />
+  <img src="https://img.shields.io/badge/Spring_Cloud_Eureka-161B22?style=flat-square&logo=spring&logoColor=6DB33F" alt="Spring Cloud Netflix Eureka" />
+  <img src="https://img.shields.io/badge/OpenFeign-161B22?style=flat-square" alt="OpenFeign" />
+  <img src="https://img.shields.io/badge/JWT_RSA-161B22?style=flat-square&logo=jsonwebtokens&logoColor=white" alt="JWT with RSA" />
+  <img src="https://img.shields.io/badge/OAuth_2.0-161B22?style=flat-square&logo=oauth&logoColor=white" alt="OAuth 2.0" />
+</p>
+
+**Frontend Development**
+
+<img src="https://skillicons.dev/icons?i=react,vite&theme=dark" alt="React and Vite" />
+
+**Database & Object Storage**
+
+<img src="https://skillicons.dev/icons?i=mysql&theme=dark" alt="MySQL" />
+
+<p>
+  <img src="https://img.shields.io/badge/TiDB_Cloud-161B22?style=flat-square&logo=tidb&logoColor=white" alt="TiDB Cloud" />
+  <img src="https://img.shields.io/badge/Cloudflare_R2-161B22?style=flat-square&logo=cloudflare&logoColor=F38020" alt="Cloudflare R2" />
+  <img src="https://img.shields.io/badge/AWS_SDK_S3-161B22?style=flat-square&logo=amazons3&logoColor=569A31" alt="AWS SDK for S3" />
+  <img src="https://img.shields.io/badge/H2-161B22?style=flat-square" alt="H2 Database" />
+</p>
+
+**DevOps & Deployment**
+
+<img src="https://skillicons.dev/icons?i=docker,git,github,vercel&theme=dark" alt="Docker, Git, GitHub, and Vercel" />
+
+<p>
+  <img src="https://img.shields.io/badge/Render-161B22?style=flat-square&logo=render&logoColor=white" alt="Render" />
+  <img src="https://img.shields.io/badge/IntelliJ_IDEA-161B22?style=flat-square&logo=intellijidea&logoColor=white" alt="IntelliJ IDEA" />
+  <img src="https://img.shields.io/badge/Postman-161B22?style=flat-square&logo=postman&logoColor=FF6C37" alt="Postman" />
+</p>
+
+</div>
 
 ---
 
-## 🔐 Security
-
-- Passwords are hashed using BCrypt.
-- JWT access tokens are signed using RSA keys.
-- Refresh tokens support session renewal and rotation.
-- Protected API endpoints require authentication.
-- Drive-Service associates file metadata with the authenticated user and applies ownership checks.
-- Drive-Service authenticates internal requests to Storage-Service.
-- Storage-Service validates internal requests before performing file operations.
-- Credentials and private keys are supplied through secure runtime configuration and must not be committed to source control.
-
-The project is designed to keep each user's files isolated. Cross-user authorization and end-to-end security checks remain important areas for continued verification.
-
----
-
-## 📁 Project structure
+## 📂 Project Structure
 
 ```text
 NexDrive/
@@ -159,7 +155,7 @@ NexDrive/
 
 ---
 
-## ⚙️ Run locally
+## ⚙️ Run Locally
 
 ### Prerequisites
 - Java 21 or later
@@ -175,9 +171,9 @@ git clone https://github.com/harshal-269/NexDrive.git
 cd NexDrive
 ```
 
-### 2. Configure environment
+### 2. Configure environment variables
 
-Set required values in your IDE run configurations or local environment. Exact values depend on your database, storage provider, and local setup.
+Set the required values in your IDE run configurations or local environment. Exact names and requirements depend on each service's configuration.
 
 | Variable | Purpose |
 |---|---|
@@ -190,50 +186,52 @@ Set required values in your IDE run configurations or local environment. Exact v
 | `NEXDRIVE_PRIVATE_KEY_PATH` | RSA private-key file path (Auth-Service) |
 | `NEXDRIVE_STORAGE_INTERNAL_TOKEN` | Shared internal Storage-Service authentication token |
 | `DRIVE_STORAGE_URL` | Storage-Service base URL used by Drive-Service |
-| `NEXDRIVE_FRONTEND_URL` | Frontend origin allowed by backend CORS configuration |
-| `STORAGE_PROVIDER` | Storage provider selection, such as `filesystem` or `r2` |
+| `NEXDRIVE_FRONTEND_URL` | Frontend origin used by backend CORS configuration |
 
-For Cloudflare R2, configure the endpoint, region, bucket, access key, and secret key expected by Storage-Service. For TiDB Cloud, use the JDBC URL and credentials from your TiDB cluster.
+For Cloudflare R2, configure the endpoint, region, bucket, access key, and secret key expected by Storage-Service. For TiDB Cloud, use the JDBC URL and credentials from your own cluster.
 
-**Never commit credentials, passwords, private keys, API tokens, or real environment-variable values.**
+**Never commit passwords, API tokens, private keys, or real environment-variable values.**
 
 ### 3. Start the backend services
 
-Run each required service in a separate terminal. Start the Service Registry first only if using Eureka locally.
+Run each service in a separate terminal. Start Service Registry first only if you are using Eureka locally.
 
-**Service Registry** (optional for local Eureka setup)
+**Service Registry (optional for local Eureka setup)**
+
 ```cmd
 cd Service-Registry
 mvnw.cmd spring-boot:run
 ```
 
 **Auth-Service**
+
 ```cmd
 cd Auth-Service
 mvnw.cmd spring-boot:run
 ```
 
 **Storage-Service**
+
 ```cmd
 cd Storage-Service
 mvnw.cmd spring-boot:run
 ```
 
 **Drive-Service**
+
 ```cmd
 cd Drive-Service
 mvnw.cmd spring-boot:run
 ```
 
-**Admin Server** (optional local monitoring)
+**Admin Server (optional local monitoring)**
+
 ```cmd
 cd Admin-Server
 mvnw.cmd spring-boot:run
 ```
 
 ### 4. Start the frontend
-
-Open another terminal:
 
 ```cmd
 cd drive-frontend
@@ -253,15 +251,24 @@ Each application microservice has its own Dockerfile:
 - `Drive-Service/Dockerfile`
 - `Storage-Service/Dockerfile`
 
-Build and deploy the services independently. Supply each container with its required environment variables, service URLs, database connection, key files, and storage settings. Do not bake credentials or private keys into Docker images.
+Build and deploy services independently. Provide each container with its required environment variables, service URLs, database connection, key files, and storage settings. Never bake credentials or private keys into Docker images.
 
 ---
 
 ## 🧪 Verification
 
-The deployed application has been brought online with the frontend and all three backend services. The health endpoints are listed in the [Live deployment](#-live-deployment) section.
+The deployed frontend and all three backend services are online. Use the health-check links in the [Live Application](#-live-application) section to inspect backend health.
 
-Core application flows to verify when making changes include authentication, folder management, file upload/download/deletion, internal Storage-Service authentication, user ownership, quota enforcement, and R2-backed object storage. A healthy service endpoint does not, by itself, prove every application flow is working.
+When developing or changing the application, verify:
+- Authentication and token refresh.
+- Folder creation and browsing.
+- File upload, download, preview, and deletion.
+- Internal authentication between Drive-Service and Storage-Service.
+- User ownership and cross-user access isolation.
+- Upload-size and per-user quota enforcement.
+- R2-backed object storage operations.
+
+A healthy service endpoint does not, by itself, prove every end-to-end application flow.
 
 ---
 
@@ -277,9 +284,9 @@ Core application flows to verify when making changes include authentication, fol
 - [x] Grid and list workspace views
 - [x] Search, filters, and sorting
 - [x] PDF, image, and text-file previews
-- [x] Upload progress feedback and storage usage display
+- [x] Upload progress feedback and storage-usage display
 - [x] Configured per-file upload limit and per-user storage quota
-- [x] Dockerfiles for Auth-Service, Drive-Service, and Storage-Service
+- [x] Dockerfiles for the three application services
 - [x] TiDB Cloud database configuration
 - [x] Cloudflare R2 storage integration
 - [x] Frontend deployment on Vercel
@@ -288,18 +295,22 @@ Core application flows to verify when making changes include authentication, fol
 - [ ] Recycle Bin and restore workflow
 - [ ] Rename and move operations
 - [ ] Comprehensive cross-user security and integration testing
-- [ ] Production monitoring, backups, and recovery validation
+- [ ] Production backups and recovery validation
 
 ---
 
 ## 👨‍💻 Developer
 
+<div align="center">
+
 **Harshal Darandale**
 
-- GitHub: [@harshal-269](https://github.com/harshal-269)
-- Repository: [NexDrive](https://github.com/harshal-269/NexDrive)
-- Live application: [NexDrive](https://nexdrive-20.vercel.app)
+<a href="https://github.com/harshal-269"><img src="https://img.shields.io/badge/GitHub-161B22?style=for-the-badge&logo=github&logoColor=white" alt="GitHub profile" /></a>
+<a href="https://harshal20-portfolio.vercel.app/"><img src="https://img.shields.io/badge/Portfolio-2563EB?style=for-the-badge&logo=vercel&logoColor=white" alt="Developer portfolio" /></a>
+<a href="https://leetcode.com/u/harshal-269/"><img src="https://img.shields.io/badge/LeetCode-161B22?style=for-the-badge&logo=leetcode&logoColor=FFA116" alt="LeetCode profile" /></a>
 
-If you find the project interesting, feel free to explore the repository and follow its development.
+**Built with curiosity, consistency, and a passion for software engineering.**
 
-**NexDrive — your files, your space, your control.**
+</div>
+
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,50:123B70,100:2563EB&height=110&section=footer" alt="NexDrive footer" />
