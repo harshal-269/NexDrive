@@ -1,3 +1,5 @@
+import './DeveloperFooter.css'
+
 export default function DeveloperFooter() {
   return (
     <footer className="developer-footer">
