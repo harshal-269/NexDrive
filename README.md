@@ -1,9 +1,16 @@
 # NexDrive 🚀
+
 ### Your files. Your space. Your control.
 
-NexDrive is a cloud-drive-style file management application built with **Java 21, Spring Boot microservices, and React 19**. It provides authenticated users with a web workspace to upload, organize, preview, download, and manage files.
+NexDrive is a cloud-drive-style file management application built with **Java 21, Spring Boot microservices, and React 19**. It gives authenticated users a web workspace to upload, organize, preview, download, and manage files.
 
-> **Project status:** Actively under development. Core file-management and authentication capabilities are implemented. The project is undergoing security, integration, and deployment preparation. Dockerfiles have been added for the three application services. **The application is not yet deployed as a live production service.**
+<p align="center">
+  <a href="https://nexdrive-20.vercel.app"><strong>🌐 Live Application</strong></a>
+  &nbsp;•&nbsp;
+  <a href="https://github.com/harshal-269/NexDrive"><strong>📦 Source Code</strong></a>
+</p>
+
+> **Project status: Deployed and live.** The frontend is hosted on Vercel, while Auth-Service, Drive-Service, and Storage-Service run as separate Render services. The application uses TiDB Cloud for relational data and Cloudflare R2 for object storage. Availability and cold-start times depend on the hosting plan.
 
 ---
 
@@ -15,77 +22,81 @@ NexDrive is a cloud-drive-style file management application built with **Java 21
 - Create and browse folders.
 - Delete files and folders.
 - Grid and list views.
-- Search and filter files.
-- Sort by name, date added, and file size.
+- Search, filter, and sort files.
 - In-app previews for supported PDF, image, and text-based files.
-- Upload progress feedback.
-- Storage-usage display.
+- Upload progress feedback and storage-usage display.
 - Configured upload limit of **10 MB per file** and storage quota of **500 MiB per user**.
 
 ### Authentication and security
 - BCrypt password hashing.
 - JWT authentication using RSA keys.
-- Access-token and refresh-token lifecycle.
-- Refresh-token rotation and logout.
+- Access-token and refresh-token lifecycle, including refresh-token rotation and logout.
 - Google OAuth 2.0 integration.
-- Protected frontend routes.
-- User-associated file metadata and ownership checks in Drive-Service.
+- Protected frontend routes and user-associated file ownership checks.
 - Internal authentication between Drive-Service and Storage-Service.
 
-### Infrastructure and deployment preparation
-- Three independently deployable Spring Boot application services.
-- Dockerfiles for Auth-Service, Drive-Service, and Storage-Service.
-- MySQL-compatible TiDB Cloud database configuration.
-- Cloudflare R2 object-storage integration.
-- Environment-based configuration for deployment.
-- Local filesystem storage option for development.
+### Infrastructure
+- Independently deployable Spring Boot services with Dockerfiles.
+- TiDB Cloud for MySQL-compatible relational data.
+- Cloudflare R2 for object storage.
+- Environment-based deployment configuration.
+- Local H2 and filesystem options where configured.
+
+---
+
+## 🌐 Live deployment
+
+| Component | Hosting | Live URL |
+|---|---|---|
+| React Frontend | Vercel | [nexdrive-20.vercel.app](https://nexdrive-20.vercel.app) |
+| Auth-Service | Render | [nexdrive-auth-service.onrender.com](https://nexdrive-auth-service.onrender.com) |
+| Drive-Service | Render | [drive-service-919u.onrender.com](https://drive-service-919u.onrender.com) |
+| Storage-Service | Render | [nexdrive-storage-service-xjcn.onrender.com](https://nexdrive-storage-service-xjcn.onrender.com) |
+
+### Backend health checks
+
+| Service | Health endpoint |
+|---|---|
+| Auth-Service | [Check health](https://nexdrive-auth-service.onrender.com/actuator/health) |
+| Drive-Service | [Check health](https://drive-service-919u.onrender.com/actuator/health) |
+| Storage-Service | [Check health](https://nexdrive-storage-service-xjcn.onrender.com/actuator/health) |
+
+Health endpoints report service health; they do not independently verify every end-to-end application flow.
+
+**Hosting note:** The backend services currently use Render's Free plan. Free web services can spin down after inactivity and may take time to wake on the next request. External uptime monitoring is configured, but uninterrupted availability is not guaranteed.
 
 ---
 
 ## 🏗️ Architecture
 
-NexDrive uses a React frontend backed by independently running Spring Boot services.
+NexDrive uses a React frontend backed by three independently deployed Spring Boot services.
 
-### Application architecture
-
-```text
-                         React Frontend
-                           (5173)
-                              |
-                 +------------+------------+
-                 |                         |
-                 v                         v
-            Auth-Service              Drive-Service
-              (8093)                    (8091)
-                                          |
-                                          v
-                                    Storage-Service
-                                        (8092)
-                                          |
-                                          v
-                              Object Storage Provider
-                              (Local filesystem / R2)
-
-             Service Registry (8761)     Admin Server (1111)
-                  Eureka                    Monitoring
+```mermaid
+flowchart TD
+    U[User / Browser] --> FE[React Frontend - Vercel]
+    FE --> AUTH[Auth-Service - Render]
+    FE --> DRIVE[Drive-Service - Render]
+    DRIVE --> STORAGE[Storage-Service - Render]
+    AUTH --> AUTHDB[(TiDB Cloud - Auth DB)]
+    DRIVE --> DRIVEDB[(TiDB Cloud - Drive DB)]
+    STORAGE --> R2[(Cloudflare R2 - Object Storage)]
 ```
 
 ### Backend services
 
-| Service | Local Port | Responsibility |
+| Service | Local port | Responsibility |
 |---|---:|---|
 | Auth-Service | 8093 | Registration, login, JWT, refresh tokens, and Google OAuth |
 | Drive-Service | 8091 | File/folder APIs, metadata, ownership, and storage-usage operations |
 | Storage-Service | 8092 | Internal file upload, retrieval, and deletion |
-| Service Registry | 8761 | Service discovery using Eureka in the local architecture |
+| Service Registry | 8761 | Eureka service discovery for the local architecture |
 | Admin Server | 1111 | Monitoring in the local architecture |
 
-Drive-Service communicates with Storage-Service through an internal HTTP client and shared internal authentication token. The deployment configuration can use a direct Storage-Service URL; Eureka and Spring Boot Admin are not required for the initial three-service deployment.
+Drive-Service communicates with Storage-Service through an internal HTTP client and shared internal authentication token. The deployed three-service setup uses a direct Storage-Service URL; Eureka and Spring Boot Admin are not required for this deployment.
 
 ### Data and object storage
-
-- **TiDB Cloud:** MySQL-compatible relational database service for application data. Auth-Service and Drive-Service use separate databases.
-- **Cloudflare R2:** Object storage provider for uploaded file contents.
+- **TiDB Cloud:** MySQL-compatible relational database service. Auth-Service and Drive-Service use separate databases.
+- **Cloudflare R2:** Object storage for uploaded file contents.
 - **Local development:** H2 and local filesystem storage can be used where configured.
 
 ---
@@ -93,40 +104,30 @@ Drive-Service communicates with Storage-Service through an internal HTTP client 
 ## 🛠️ Tech stack
 
 **Backend**
-- Java 21
-- Spring Boot
-- Spring Security
-- Spring Web
-- Spring Data JPA / Hibernate
-- Spring Cloud Netflix Eureka
-- Spring Boot Admin
-- OAuth 2.0
-- JWT with RSA
-- BCrypt
-- MySQL-compatible database (TiDB Cloud) and H2 for local configurations
+- Java 21, Spring Boot 4.1.1
+- Spring Security, Spring Data JPA / Hibernate
+- Spring Cloud Netflix Eureka, OpenFeign
+- OAuth 2.0, JWT with RSA, BCrypt
 - Maven
 
 **Frontend**
 - React 19
-- TypeScript
 - Vite
 - CSS
 
-**Infrastructure and tools**
-- Docker
-- Docker Compose (for local multi-container orchestration, where configured)
-- TiDB Cloud
+**Database and storage**
+- TiDB Cloud (MySQL-compatible)
+- H2 (local configuration)
 - Cloudflare R2
-- Git and GitHub
-- IntelliJ IDEA
-- Postman
-- npm
+- AWS SDK for S3-compatible object storage
+
+**Deployment and tools**
+- Docker, Render, Vercel
+- Git, GitHub, IntelliJ IDEA, Postman, npm
 
 ---
 
-## 🔐 Security approach
-
-Security is a core design concern in NexDrive.
+## 🔐 Security
 
 - Passwords are hashed using BCrypt.
 - JWT access tokens are signed using RSA keys.
@@ -135,15 +136,13 @@ Security is a core design concern in NexDrive.
 - Drive-Service associates file metadata with the authenticated user and applies ownership checks.
 - Drive-Service authenticates internal requests to Storage-Service.
 - Storage-Service validates internal requests before performing file operations.
-- Credentials and private keys must be supplied through secure runtime configuration, not committed to source control.
+- Credentials and private keys are supplied through secure runtime configuration and must not be committed to source control.
 
-**Security goal:** a user must only be able to access and manage their own files. Cross-user isolation and end-to-end authorization checks remain part of the project's ongoing verification work.
+The project is designed to keep each user's files isolated. Cross-user authorization and end-to-end security checks remain important areas for continued verification.
 
 ---
 
 ## 📁 Project structure
-
-The repository contains five Spring Boot services and one React frontend.
 
 ```text
 NexDrive/
@@ -166,7 +165,7 @@ NexDrive/
 - Java 21 or later
 - Node.js and npm
 - Git
-- MySQL or another database configured for the services (H2 may be used where configured)
+- A database configured for the services (H2 may be used where configured)
 - IntelliJ IDEA (recommended)
 
 ### 1. Clone the repository
@@ -178,7 +177,7 @@ cd NexDrive
 
 ### 2. Configure environment
 
-Set required values in your IDE run configurations or local environment. Exact values depend on the selected database, storage provider, and local setup.
+Set required values in your IDE run configurations or local environment. Exact values depend on your database, storage provider, and local setup.
 
 | Variable | Purpose |
 |---|---|
@@ -194,15 +193,15 @@ Set required values in your IDE run configurations or local environment. Exact v
 | `NEXDRIVE_FRONTEND_URL` | Frontend origin allowed by backend CORS configuration |
 | `STORAGE_PROVIDER` | Storage provider selection, such as `filesystem` or `r2` |
 
-For Cloudflare R2, configure the endpoint, region, bucket, access key, and secret key expected by Storage-Service. For TiDB Cloud, use the JDBC URL and credentials from your TiDB cluster. Keep all secrets outside source control.
+For Cloudflare R2, configure the endpoint, region, bucket, access key, and secret key expected by Storage-Service. For TiDB Cloud, use the JDBC URL and credentials from your TiDB cluster.
 
 **Never commit credentials, passwords, private keys, API tokens, or real environment-variable values.**
 
 ### 3. Start the backend services
 
-Run each required service in a separate terminal, from the repository root.
+Run each required service in a separate terminal. Start the Service Registry first only if using Eureka locally.
 
-**Service Registry** (when using Eureka locally)
+**Service Registry** (optional for local Eureka setup)
 ```cmd
 cd Service-Registry
 mvnw.cmd spring-boot:run
@@ -226,7 +225,7 @@ cd Drive-Service
 mvnw.cmd spring-boot:run
 ```
 
-**Admin Server** (when using Spring Boot Admin locally)
+**Admin Server** (optional local monitoring)
 ```cmd
 cd Admin-Server
 mvnw.cmd spring-boot:run
@@ -242,7 +241,7 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:5173** in your browser.
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ---
 
@@ -254,53 +253,15 @@ Each application microservice has its own Dockerfile:
 - `Drive-Service/Dockerfile`
 - `Storage-Service/Dockerfile`
 
-This allows the services to be built and deployed independently. Configure each container with its required environment variables, service URLs, database connection, key files, and storage settings. Do not bake credentials or private keys into Docker images.
+Build and deploy the services independently. Supply each container with its required environment variables, service URLs, database connection, key files, and storage settings. Do not bake credentials or private keys into Docker images.
 
 ---
 
-## 🔗 Local service URLs
+## 🧪 Verification
 
-| Component | URL |
-|---|---|
-| React Frontend | http://localhost:5173 |
-| Drive-Service | http://localhost:8091 |
-| Storage-Service | http://localhost:8092 |
-| Auth-Service | http://localhost:8093 |
-| Eureka Dashboard | http://localhost:8761 |
-| Admin Server | http://localhost:1111 |
+The deployed application has been brought online with the frontend and all three backend services. The health endpoints are listed in the [Live deployment](#-live-deployment) section.
 
----
-
-## 💾 Deployment status and data durability
-
-Deployment preparation currently includes Dockerfiles for the three application services and configuration for external database and object-storage providers.
-
-The planned deployment architecture is:
-- React frontend hosted separately.
-- Auth-Service, Drive-Service, and Storage-Service deployed as separate backend services.
-- TiDB Cloud used for relational application data.
-- Cloudflare R2 used for durable file-object storage.
-
-**Deployment is not yet complete.** Live service URLs, production availability, backups, monitoring, and end-to-end production validation will be documented after deployment and verification.
-
-For local development, H2 and filesystem storage may be used where configured. A local container filesystem should not be treated as durable production file storage unless persistent storage is explicitly configured.
-
----
-
-## 🧪 Testing status
-
-Development includes service-level automated tests and manual verification of core flows. Work is still ongoing on comprehensive cross-service and end-to-end verification.
-
-Areas being verified include:
-- Authentication and token-based API access.
-- File upload, download, and deletion.
-- Internal Storage-Service authentication.
-- File ownership and cross-user access isolation.
-- Upload-size and per-user quota enforcement.
-- Frontend-to-backend integration.
-- R2-backed object storage integration.
-
-Passing individual service tests does not, by itself, establish production readiness.
+Core application flows to verify when making changes include authentication, folder management, file upload/download/deletion, internal Storage-Service authentication, user ownership, quota enforcement, and R2-backed object storage. A healthy service endpoint does not, by itself, prove every application flow is working.
 
 ---
 
@@ -316,17 +277,17 @@ Passing individual service tests does not, by itself, establish production readi
 - [x] Grid and list workspace views
 - [x] Search, filters, and sorting
 - [x] PDF, image, and text-file previews
-- [x] Upload progress feedback
-- [x] Storage usage display
+- [x] Upload progress feedback and storage usage display
 - [x] Configured per-file upload limit and per-user storage quota
 - [x] Dockerfiles for Auth-Service, Drive-Service, and Storage-Service
 - [x] TiDB Cloud database configuration
 - [x] Cloudflare R2 storage integration
+- [x] Frontend deployment on Vercel
+- [x] Auth-Service, Drive-Service, and Storage-Service deployment on Render
 - [ ] Recent Files view
 - [ ] Recycle Bin and restore workflow
 - [ ] Rename and move operations
 - [ ] Comprehensive cross-user security and integration testing
-- [ ] Complete and verify production deployment
 - [ ] Production monitoring, backups, and recovery validation
 
 ---
@@ -337,9 +298,8 @@ Passing individual service tests does not, by itself, establish production readi
 
 - GitHub: [@harshal-269](https://github.com/harshal-269)
 - Repository: [NexDrive](https://github.com/harshal-269/NexDrive)
-
----
+- Live application: [NexDrive](https://nexdrive-20.vercel.app)
 
 If you find the project interesting, feel free to explore the repository and follow its development.
 
-**NexDrive — building secure and reliable cloud storage, one milestone at a time.**
+**NexDrive — your files, your space, your control.**
