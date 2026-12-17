@@ -1,21 +1,14 @@
-<!-- ======================= NEXDRIVE HEADER ======================= -->
+# NexDrive
 
-<div align="center">
+A cloud file management platform built with **Java 21, Spring Boot microservices, and React**.
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,50:123B70,100:2563EB&height=220&section=header&text=NexDrive&fontSize=52&fontColor=FFFFFF&animation=fadeIn&fontAlignY=38&desc=Your%20files.%20Your%20space.%20Your%20control.&descAlignY=60&descSize=18" alt="NexDrive — Your files. Your space. Your control." />
+[**Live application**](https://nexdrive-20.vercel.app/drive) · [Source code](https://github.com/harshal-269/NexDrive)
 
-<p>
-  <a href="https://nexdrive-20.vercel.app/drive"><img src="https://img.shields.io/badge/OPEN_LIVE_APP-2563EB?style=for-the-badge&logo=vercel&logoColor=white" alt="Open NexDrive live application" /></a>
-  <a href="https://github.com/harshal-269/NexDrive"><img src="https://img.shields.io/badge/SOURCE_CODE-161B22?style=for-the-badge&logo=github&logoColor=white" alt="NexDrive source code" /></a>
-</p>
-
-<img src="https://img.shields.io/badge/Status-Live-2EA44F?style=flat-square&logo=rocket&logoColor=white" alt="Live deployment status" />
-<img src="https://img.shields.io/badge/Architecture-Microservices-2563EB?style=flat-square" alt="Microservices architecture" />
-<img src="https://img.shields.io/badge/Backend-Spring_Boot-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot backend" />
-
-</div>
-
----
+![Deployment](https://img.shields.io/badge/Deployment-Live-2ea44f?style=flat-square)
+![Architecture](https://img.shields.io/badge/Architecture-Microservices-2563eb?style=flat-square)
+![Java](https://img.shields.io/badge/Java-21-ed8b00?style=flat-square&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1.1-6db33f?style=flat-square&logo=springboot&logoColor=white)
+![React](https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white)
 
 ## 🌐 Live Application
 
@@ -299,18 +292,10 @@ A healthy service endpoint does not, by itself, prove every end-to-end applicati
 
 ---
 
-## 👨‍💻 Developer
-
-<div align="center">
+## Developer
 
 **Harshal Darandale**
 
-<a href="https://github.com/harshal-269"><img src="https://img.shields.io/badge/GitHub-161B22?style=for-the-badge&logo=github&logoColor=white" alt="GitHub profile" /></a>
-<a href="https://harshal20-portfolio.vercel.app/"><img src="https://img.shields.io/badge/Portfolio-2563EB?style=for-the-badge&logo=vercel&logoColor=white" alt="Developer portfolio" /></a>
-<a href="https://leetcode.com/u/harshal-269/"><img src="https://img.shields.io/badge/LeetCode-161B22?style=for-the-badge&logo=leetcode&logoColor=FFA116" alt="LeetCode profile" /></a>
-
-**Built with curiosity, consistency, and a passion for software engineering.**
-
-</div>
-
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,50:123B70,100:2563EB&height=110&section=footer" alt="NexDrive footer" />
+- [GitHub](https://github.com/harshal-269)
+- [Portfolio](https://harshal20-portfolio.vercel.app/)
+- [LeetCode](https://leetcode.com/u/harshal-269/)
