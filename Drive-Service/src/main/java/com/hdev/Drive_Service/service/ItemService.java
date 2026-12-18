@@ -304,10 +304,15 @@ public class ItemService {
 
         List<DriveItem> all = itemRepository.findByOwnerId(ownerId);
         java.util.Set<UUID> subtreeIds = collectSubtreeIds(id, all);
+        boolean hasInProgressItem = all.stream()
+                .anyMatch(item -> subtreeIds.contains(item.getId())
+                        && item.getStatus() != DriveItem.Status.READY
+                        && item.getStatus() != DriveItem.Status.TRASHED);
+        if (hasInProgressItem) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Folder contains an item that is still being processed");
+        }
         List<DriveItem> removed = all.stream()
                 .filter(item -> subtreeIds.contains(item.getId()))
-                .filter(item -> item.getStatus() == DriveItem.Status.READY
-                        || item.getStatus() == DriveItem.Status.TRASHED)
                 .toList();
         return removed;
     }
