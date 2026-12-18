@@ -128,6 +128,12 @@ public class DriveService {
         permanentlyRemoveObjectsAndMetadata(items);
     }
 
+    public void emptyBin(UUID ownerId) {
+        for (DriveItem root : itemService.listBin(ownerId)) {
+            permanentlyDelete(root.getId(), ownerId);
+        }
+    }
+
     private void permanentlyRemoveObjectsAndMetadata(List<DriveItem> items) {
         for (DriveItem item : items) {
             if (item.getKind() == DriveItem.Kind.FILE) {
