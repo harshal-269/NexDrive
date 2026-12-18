@@ -133,6 +133,11 @@ public class DriveService {
         permanentlyRemoveObjectsAndMetadata(items);
     }
 
+    public void permanentlyDeleteActive(UUID id, UUID ownerId) {
+        List<DriveItem> items = itemService.permanentlyDeleteActive(id, ownerId);
+        permanentlyRemoveObjectsAndMetadata(items);
+    }
+
     public void emptyBin(UUID ownerId) {
         for (DriveItem root : itemService.listBin(ownerId)) {
             permanentlyDelete(root.getId(), ownerId);
