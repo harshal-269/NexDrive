@@ -225,6 +225,12 @@ public class ItemService {
         return root;
     }
 
+    /** Backward-compatible alias; delete now means move to Bin. */
+    @Transactional
+    public DriveItem delete(UUID id, UUID ownerId) {
+        return trash(id, ownerId);
+    }
+
     @Transactional
     public List<DriveItem> listBin(UUID ownerId) {
         requireOwner(ownerId);
