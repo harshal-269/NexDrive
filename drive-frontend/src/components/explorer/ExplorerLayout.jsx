@@ -42,7 +42,7 @@ function loadPreferences() {
 
     return {
       view: saved.view === 'grid' ? 'grid' : 'list',
-      // Search is temporary UI state and must never survive a reload or login.
+      // Search is transient and must not carry over to another login session.
       search: '',
       filter: FILTERS.some((filter) => filter.id === saved.filter)
         ? saved.filter
@@ -157,6 +157,12 @@ export default function ExplorerLayout({
   onCreateFolder,
   onUpload,
   onDelete,
+  onPermanentDelete,
+  onRestore,
+  onEmptyBin,
+  onShowBin,
+  onShowDrive,
+  isBinView = false,
   onRefresh,
   onLogout,
   loading,
@@ -179,6 +185,7 @@ export default function ExplorerLayout({
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
   const [uploadNoticeDismissed, setUploadNoticeDismissed] = useState(false)
   const [preview, setPreview] = useState(null)
+  const [deleteDialog, setDeleteDialog] = useState(null)
 
   const { view, search, filter: activeFilter, sort } = preferences
 
@@ -212,7 +219,6 @@ export default function ExplorerLayout({
   useEffect(() => {
     try {
       // Persist layout preferences, but never persist the search query.
-      // This prevents a previous session's search from filtering a new login.
       const { search: _search, ...savedPreferences } = preferences
       localStorage.setItem(PREFERENCES_KEY, JSON.stringify(savedPreferences))
     } catch {
@@ -389,9 +395,37 @@ async function openPreview(item) {
     })
   }
 
-  async function removeItem(item) {
-    if (!window.confirm(`Delete "${item.name}"?`)) return
-    await runAction(() => onDelete(item))
+  function removeItem(item) {
+    setDeleteDialog({ item, mode: 'choose' })
+  }
+
+  function requestPermanentDelete(item) {
+    setDeleteDialog({ item, mode: 'permanent' })
+  }
+
+  async function confirmMoveToBin() {
+    const item = deleteDialog?.item
+    if (!item) return
+    await runAction(async () => {
+      await onDelete(item)
+      setDeleteDialog(null)
+    })
+  }
+
+  async function confirmPermanentDelete() {
+    const item = deleteDialog?.item
+    if (!item) return
+    await runAction(async () => {
+      await onPermanentDelete(item)
+      setDeleteDialog(null)
+    })
+  }
+
+  async function confirmEmptyBin() {
+    await runAction(async () => {
+      await onEmptyBin()
+      setDeleteDialog(null)
+    })
   }
 
   async function handleLogout() {
@@ -495,7 +529,7 @@ async function openPreview(item) {
       </header>
 
       <aside className="sidebar workspace-sidebar">
-        <Button
+        {!isBinView && <Button
           className="new-button"
           onClick={() => {
             setFolderName('')
@@ -505,20 +539,29 @@ async function openPreview(item) {
         >
           <span className="new-plus" aria-hidden="true">＋</span>
           New folder
-        </Button>
+        </Button>}
 
         <div className="sidebar-section-label">WORKSPACE</div>
 
         <nav className="side-nav" aria-label="Main navigation">
           <button
-            className={`nav-item ${currentFolder ? '' : 'active'}`}
-            onClick={() => onNavigate(null)}
+            className={`nav-item ${!isBinView && !currentFolder ? 'active' : ''}`}
+            onClick={onShowDrive}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m3.5 10 8.5-7 8.5 7v10a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z" />
               <path d="M9 21v-7h6v7" />
             </svg>
             My Drive
+          </button>
+          <button
+            className={`nav-item ${isBinView ? 'active' : ''}`}
+            onClick={onShowBin}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 10v6m4-6v6" />
+            </svg>
+            Bin
           </button>
         </nav>
 
@@ -563,12 +606,21 @@ async function openPreview(item) {
         <div className="workspace-heading">
           <div className="toolbar-heading">
             <span className="section-kicker">
-              {currentFolder ? 'FOLDER' : 'YOUR FILES'}
+              {isBinView ? 'RECENTLY DELETED' : currentFolder ? 'FOLDER' : 'YOUR FILES'}
             </span>
-            <h1>{currentFolder?.name || 'My Drive'}</h1>
+            <h1>{isBinView ? 'Bin' : currentFolder?.name || 'My Drive'}</h1>
           </div>
 
           <div className="workspace-actions">
+            {isBinView && items.length > 0 && (
+              <Button
+                variant="secondary"
+                onClick={() => setDeleteDialog({ item: null, mode: 'empty' })}
+                disabled={busy || loggingOut}
+              >
+                Empty Bin
+              </Button>
+            )}
             <div className="view-switch" role="group" aria-label="File layout">
               <button
                 className={view === 'list' ? 'selected' : ''}
@@ -595,7 +647,7 @@ async function openPreview(item) {
               </button>
             </div>
 
-            <Button
+            {!isBinView && <Button
               variant="secondary"
               onClick={() => inputRef.current?.click()}
               disabled={busy || loggingOut || isUploading}
@@ -604,7 +656,7 @@ async function openPreview(item) {
                 <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5.5h14V14" />
               </svg>
               Upload files
-            </Button>
+            </Button>}
 
             <input
               ref={inputRef}
@@ -679,6 +731,11 @@ async function openPreview(item) {
         )}
 
         <section className="content-card workspace-content" aria-label="Files and folders">
+          {isBinView && (
+            <div className="bin-retention-note">
+              Items are permanently deleted 30 days after they are moved to Bin.
+            </div>
+          )}
           <div className="file-filters" role="group" aria-label="Filter files">
             {FILTERS.map((filter) => (
               <button
@@ -738,7 +795,7 @@ async function openPreview(item) {
           ) : loading ? (
             <LoadingState />
           ) : items.length === 0 ? (
-            <EmptyState />
+            <EmptyState isBinView={isBinView} />
           ) : filteredItems.length === 0 ? (
             <div className="no-results">
               <h3>No matching files</h3>
@@ -759,6 +816,9 @@ async function openPreview(item) {
               onPreview={openPreview}
               onDownload={(item) => runAction(() => downloadFile(item))}
               onDelete={removeItem}
+              onRestore={(item) => runAction(() => onRestore(item))}
+              onPermanentDelete={requestPermanentDelete}
+              isBinView={isBinView}
               busy={busy || loggingOut}
             />
           ) : (
@@ -768,6 +828,9 @@ async function openPreview(item) {
               onPreview={openPreview}
               onDownload={(item) => runAction(() => downloadFile(item))}
               onDelete={removeItem}
+              onRestore={(item) => runAction(() => onRestore(item))}
+              onPermanentDelete={requestPermanentDelete}
+              isBinView={isBinView}
               busy={busy || loggingOut}
             />
           )}
@@ -851,6 +914,63 @@ async function openPreview(item) {
             <footer className="file-preview-footer">
               <span>{preview.item.name}</span>
             </footer>
+          </section>
+        </div>
+      )}
+
+      {deleteDialog && (
+        <div
+          className="modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !busy) setDeleteDialog(null)
+          }}
+        >
+          <section
+            className="modal delete-confirmation-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-dialog-title"
+          >
+            <div className="delete-dialog-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M4.5 7h15M9 7V4.5h6V7m-8.5 0 .8 13h9.4l.8-13M10 10.5v6m4-6v6" />
+              </svg>
+            </div>
+            <h2 id="delete-dialog-title">
+              {deleteDialog.mode === 'choose'
+                ? 'Delete item'
+                : deleteDialog.mode === 'empty'
+                  ? 'Empty Bin?'
+                  : 'Delete permanently?'}
+            </h2>
+            <p>
+              {deleteDialog.mode === 'choose'
+                ? `Choose what you want to do with “${deleteDialog.item?.name}”.`
+                : deleteDialog.mode === 'empty'
+                  ? 'All items in Bin will be permanently deleted. This action cannot be undone.'
+                  : `“${deleteDialog.item?.name}” will be permanently deleted and cannot be recovered.`}
+            </p>
+            {deleteDialog.mode === 'choose' ? (
+              <div className="delete-choice-list">
+                <button type="button" className="delete-choice" onClick={confirmMoveToBin} disabled={busy}>
+                  <span className="delete-choice-symbol">↘</span>
+                  <span><strong>Move to Bin</strong><small>You can restore this item within 30 days.</small></span>
+                  <span className="delete-choice-arrow">›</span>
+                </button>
+                <button type="button" className="delete-choice delete-choice-danger" onClick={() => setDeleteDialog({ ...deleteDialog, mode: 'permanent' })} disabled={busy}>
+                  <span className="delete-choice-symbol">×</span>
+                  <span><strong>Delete permanently</strong><small>This item cannot be recovered.</small></span>
+                  <span className="delete-choice-arrow">›</span>
+                </button>
+              </div>
+            ) : (
+              <div className="modal-actions">
+                <Button type="button" variant="quiet" onClick={() => setDeleteDialog(null)} disabled={busy}>Cancel</Button>
+                <Button type="button" variant="danger" onClick={deleteDialog.mode === 'empty' ? confirmEmptyBin : confirmPermanentDelete} disabled={busy}>
+                  {busy ? 'Deleting…' : deleteDialog.mode === 'empty' ? 'Empty Bin' : 'Delete permanently'}
+                </Button>
+              </div>
+            )}
           </section>
         </div>
       )}

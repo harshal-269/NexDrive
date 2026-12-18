@@ -87,7 +87,7 @@ public class ItemService {
 
     /**
      * Returns the total file storage currently recorded for an owner.
-     * PENDING and DELETING file records remain included until removed.
+     * PENDING, DELETING and TRASHED file records remain included until removed.
      */
     @Transactional
     public long getStorageUsageBytes(UUID ownerId) {
@@ -103,7 +103,7 @@ public class ItemService {
 
     /**
      * The singleton lock serializes quota checks and metadata reservations.
-     * PENDING rows are included in usage, so concurrent uploads cannot
+     * PENDING and TRASHED rows are included in usage, so concurrent uploads cannot
      * reserve the same free capacity.
      */
 
@@ -201,35 +201,148 @@ public class ItemService {
     }
 
     @Transactional
-    public DriveItem delete(UUID id, UUID ownerId) {
+    public DriveItem trash(UUID id, UUID ownerId) {
         requireOwner(ownerId);
+        DriveItem root = lockItemByIdAndOwnerId(id, ownerId);
 
-        DriveItem item = lockItemByIdAndOwnerId(id, ownerId);
-
-        if (item.getStatus() == DriveItem.Status.PENDING) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Upload is pending"
-            );
+        if (root.getStatus() != DriveItem.Status.READY) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Item is not available");
         }
 
-        if (item.getKind() == DriveItem.Kind.FOLDER
-                && itemRepository.existsByParentIdAndOwnerId(id, ownerId)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Folder is not empty"
-            );
+        List<DriveItem> ownedItems = itemRepository.findByOwnerId(ownerId);
+        java.time.Instant deletedAt = java.time.Instant.now();
+        java.util.Set<UUID> subtreeIds = collectSubtreeIds(id, ownedItems);
+
+        for (DriveItem candidate : ownedItems) {
+            if (subtreeIds.contains(candidate.getId())) {
+                if (candidate.getStatus() == DriveItem.Status.PENDING
+                        || candidate.getStatus() == DriveItem.Status.DELETING) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Folder contains an item that is not ready");
+                }
+                if (candidate.getStatus() == DriveItem.Status.READY) {
+                    candidate.setStatus(DriveItem.Status.TRASHED);
+                    candidate.setDeletedAt(deletedAt);
+                }
+            }
+        }
+        return root;
+    }
+
+    /** Backward-compatible alias; delete now means move to Bin. */
+    @Transactional
+    public DriveItem delete(UUID id, UUID ownerId) {
+        return trash(id, ownerId);
+    }
+
+    @Transactional
+    public List<DriveItem> listBin(UUID ownerId) {
+        requireOwner(ownerId);
+        List<DriveItem> all = itemRepository.findByOwnerId(ownerId);
+        java.util.Map<UUID, DriveItem> byId = new java.util.HashMap<>();
+        all.forEach(item -> byId.put(item.getId(), item));
+
+        return all.stream()
+                .filter(item -> item.getStatus() == DriveItem.Status.TRASHED)
+                .filter(item -> {
+                    DriveItem parent = item.getParentId() == null ? null : byId.get(item.getParentId());
+                    return parent == null || parent.getStatus() != DriveItem.Status.TRASHED;
+                })
+                .sorted(java.util.Comparator.comparing(
+                        DriveItem::getDeletedAt,
+                        java.util.Comparator.nullsLast(java.util.Comparator.reverseOrder())
+                ))
+                .toList();
+    }
+
+    @Transactional
+    public void restore(UUID id, UUID ownerId) {
+        requireOwner(ownerId);
+        DriveItem root = itemRepository.findByIdAndOwnerId(id, ownerId)
+                .orElseThrow(ItemService::missing);
+        if (root.getStatus() != DriveItem.Status.TRASHED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Item is not in Bin");
         }
 
-        item.setStatus(DriveItem.Status.DELETING);
-        return item;
+        List<DriveItem> all = itemRepository.findByOwnerId(ownerId);
+        java.util.Set<UUID> subtreeIds = collectSubtreeIds(id, all);
+        for (DriveItem candidate : all) {
+            if (subtreeIds.contains(candidate.getId())
+                    && candidate.getStatus() == DriveItem.Status.TRASHED
+                    && java.util.Objects.equals(candidate.getDeletedAt(), root.getDeletedAt())) {
+                candidate.setStatus(DriveItem.Status.READY);
+                candidate.setDeletedAt(null);
+            }
+        }
+    }
+
+    @Transactional
+    public List<DriveItem> permanentlyDelete(UUID id, UUID ownerId) {
+        requireOwner(ownerId);
+        DriveItem root = itemRepository.findByIdAndOwnerId(id, ownerId)
+                .orElseThrow(ItemService::missing);
+        if (root.getStatus() != DriveItem.Status.TRASHED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only items in Bin can be permanently deleted");
+        }
+
+        List<DriveItem> all = itemRepository.findByOwnerId(ownerId);
+        java.util.Set<UUID> subtreeIds = collectSubtreeIds(id, all);
+        List<DriveItem> removed = all.stream()
+                .filter(item -> subtreeIds.contains(item.getId()))
+                .filter(item -> item.getStatus() == DriveItem.Status.TRASHED)
+                .toList();
+        return removed;
+    }
+
+    @Transactional
+    public List<DriveItem> permanentlyDeleteActive(UUID id, UUID ownerId) {
+        requireOwner(ownerId);
+        DriveItem root = itemRepository.findByIdAndOwnerId(id, ownerId)
+                .orElseThrow(ItemService::missing);
+        if (root.getStatus() != DriveItem.Status.READY) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Item is not available for permanent deletion");
+        }
+
+        List<DriveItem> all = itemRepository.findByOwnerId(ownerId);
+        java.util.Set<UUID> subtreeIds = collectSubtreeIds(id, all);
+        boolean hasInProgressItem = all.stream()
+                .anyMatch(item -> subtreeIds.contains(item.getId())
+                        && item.getStatus() != DriveItem.Status.READY
+                        && item.getStatus() != DriveItem.Status.TRASHED);
+        if (hasInProgressItem) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Folder contains an item that is still being processed");
+        }
+        List<DriveItem> removed = all.stream()
+                .filter(item -> subtreeIds.contains(item.getId()))
+                .toList();
+        return removed;
+    }
+
+    @Transactional
+    public List<DriveItem> findExpiredTrash(java.time.Instant cutoff) {
+        return itemRepository.findByStatusAndDeletedAtBefore(DriveItem.Status.TRASHED, cutoff);
     }
 
     @Transactional
     public void remove(UUID id, UUID ownerId) {
         requireOwner(ownerId);
-
         itemRepository.deleteByIdAndOwnerId(id, ownerId);
+    }
+
+    private java.util.Set<UUID> collectSubtreeIds(UUID rootId, List<DriveItem> all) {
+        java.util.Set<UUID> ids = new java.util.HashSet<>();
+        ids.add(rootId);
+        boolean changed;
+        do {
+            changed = false;
+            for (DriveItem item : all) {
+                if (item.getParentId() != null
+                        && ids.contains(item.getParentId())
+                        && ids.add(item.getId())) {
+                    changed = true;
+                }
+            }
+        } while (changed);
+        return ids;
     }
 
     private DriveItem lockItemByIdAndOwnerId(UUID id, UUID ownerId) {

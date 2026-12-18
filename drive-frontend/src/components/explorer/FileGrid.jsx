@@ -9,6 +9,9 @@ export default function FileGrid({
   onPreview,
   onDownload,
   onDelete,
+  onRestore,
+  onPermanentDelete,
+  isBinView = false,
   busy,
 }) {
   return (
@@ -26,11 +29,14 @@ export default function FileGrid({
                 onPreview={onPreview}
                 onDownload={onDownload}
                 onDelete={onDelete}
+                onRestore={onRestore}
+                onPermanentDelete={onPermanentDelete}
+                isBinView={isBinView}
                 busy={busy}
               />
             </div>
 
-            {folder ? (
+            {folder && !isBinView ? (
               <button
                 type="button"
                 className="file-card-name folder-link"
@@ -48,7 +54,7 @@ export default function FileGrid({
             <div className="file-card-detail">
               <span>{folder ? 'Folder' : formatBytes(item.size)}</span>
               <span aria-hidden="true">·</span>
-              <span>{formatDate(item.createAt)}</span>
+              <span>{formatDate(isBinView ? item.deletedAt : item.createAt)}</span>
             </div>
           </article>
         )

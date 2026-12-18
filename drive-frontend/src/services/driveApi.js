@@ -103,6 +103,28 @@ export async function deleteItem(id) {
   })
 }
 
+export async function listBin() {
+  return (await request('/api/bin')).json()
+}
+
+export async function restoreItem(id) {
+  await request(`/api/bin/${encodeURIComponent(id)}/restore`, {
+    method: 'POST'
+  })
+}
+
+export async function permanentlyDeleteItem(id, fromBin = true) {
+  const endpoint = fromBin
+    ? `/api/bin/${encodeURIComponent(id)}`
+    : `/api/items/${encodeURIComponent(id)}/permanent`
+
+  await request(endpoint, { method: 'DELETE' })
+}
+
+export async function emptyBin() {
+  await request('/api/bin', { method: 'DELETE' })
+}
+
 export async function getStorageUsage() {
   return (await request('/api/storage/usage')).json()
 }

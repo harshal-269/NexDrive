@@ -11,7 +11,8 @@ import java.util.UUID;
         name = "drive_items",
         indexes = {
                 @Index(name = "idx_drive_item_owner_parent", columnList = "owner_id,parent_id"),
-                @Index(name = "idx_drive_item_owner_id", columnList = "owner_id,id")
+                @Index(name = "idx_drive_item_owner_id", columnList = "owner_id,id"),
+                @Index(name = "idx_drive_item_status_deleted_at", columnList = "status,deleted_at")
         }
 )
 public class DriveItem {
@@ -21,7 +22,7 @@ public class DriveItem {
     }
 
     public enum Status {
-        PENDING, READY, DELETING
+        PENDING, READY, DELETING, TRASHED
     }
 
     @Id
@@ -50,6 +51,9 @@ public class DriveItem {
 
     @Column(nullable = false)
     private Instant createAt;
+
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
 
     @Version
     private Long version;
@@ -138,6 +142,14 @@ public class DriveItem {
 
     public void setCreateAt(Instant createAt) {
         this.createAt = createAt;
+    }
+
+    public Instant getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(Instant deletedAt) {
+        this.deletedAt = deletedAt;
     }
 
     public Long getVersion() {

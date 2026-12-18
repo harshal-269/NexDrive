@@ -8,6 +8,9 @@ export default function FileTable({
   onPreview,
   onDownload,
   onDelete,
+  onRestore,
+  onPermanentDelete,
+  isBinView = false,
   busy,
 }) {
   return (
@@ -18,7 +21,7 @@ export default function FileTable({
             <th className="name-column">Name</th>
             <th>Type</th>
             <th>File size</th>
-            <th>Date added</th>
+            <th>{isBinView ? 'Deleted on' : 'Date added'}</th>
             <th className="actions-column">
               <span className="visually-hidden">Actions</span>
             </th>
@@ -36,7 +39,7 @@ export default function FileTable({
                 <td>
                   <div className="name-cell">
                     <FileTypeIcon item={item} />
-                    {folder ? (
+                    {folder && !isBinView ? (
                       <button
                         type="button"
                         className="name-button"
@@ -45,7 +48,7 @@ export default function FileTable({
                       >
                         {item.name}
                       </button>
-                    ) : (
+                    ) : !isBinView ? (
                       <button
                         type="button"
                         className="name-button file-preview-trigger"
@@ -55,6 +58,8 @@ export default function FileTable({
                       >
                         {item.name}
                       </button>
+                    ) : (
+                      <span className="name-button">{item.name}</span>
                     )}
                   </div>
                 </td>
@@ -62,13 +67,16 @@ export default function FileTable({
                 <td className="muted-cell">
                   {folder ? '—' : formatBytes(item.size)}
                 </td>
-                <td className="muted-cell">{formatDate(item.createAt)}</td>
+                <td className="muted-cell">{formatDate(isBinView ? item.deletedAt : item.createAt)}</td>
                 <td>
                   <ItemActions
                     item={item}
                     onPreview={onPreview}
                     onDownload={onDownload}
                     onDelete={onDelete}
+                    onRestore={onRestore}
+                    onPermanentDelete={onPermanentDelete}
+                    isBinView={isBinView}
                     busy={busy}
                   />
                 </td>

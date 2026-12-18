@@ -21,6 +21,18 @@ public interface ItemRepository extends JpaRepository<DriveItem, UUID> {
 
     boolean existsByParentIdAndOwnerId(UUID parentId, UUID ownerId);
 
+    List<DriveItem> findByOwnerId(UUID ownerId);
+
+    List<DriveItem> findByOwnerIdAndStatusOrderByDeletedAtDesc(
+            UUID ownerId,
+            DriveItem.Status status
+    );
+
+    List<DriveItem> findByStatusAndDeletedAtBefore(
+            DriveItem.Status status,
+            java.time.Instant cutoff
+    );
+
     Optional<DriveItem> findByIdAndOwnerId(UUID id, UUID ownerId);
 
     @Query("""
