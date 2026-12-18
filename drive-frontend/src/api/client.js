@@ -97,28 +97,16 @@ function sendUploadRequest(path, formData, onProgress) {
       }
     })
 
-    xhr.addEventListener('load', async () => {
-      const response = {
+    xhr.addEventListener('load', () => {
+      // Resolve HTTP responses (including 401) so the caller can refresh
+      // authentication and retry before deciding whether the upload failed.
+      resolve({
         ok: xhr.status >= 200 && xhr.status < 300,
         status: xhr.status,
+        statusText: xhr.statusText,
+        responseText: xhr.responseText,
         json: async () => JSON.parse(xhr.responseText),
-      }
-
-      if (!response.ok) {
-        let message = `Upload failed (${xhr.status}). Please try again.`
-
-        try {
-          const body = JSON.parse(xhr.responseText)
-          message = body.detail || body.message || body.title || message
-        } catch {
-          // Response may not contain JSON.
-        }
-
-        reject(new Error(message))
-        return
-      }
-
-      resolve(response)
+      })
     })
 
     xhr.addEventListener('error', () => {
@@ -162,7 +150,16 @@ export async function uploadRequestWithProgress(
   }
 
   if (!response.ok) {
-    throw new Error('The upload could not be completed. Please check the file and try again.')
+    let message = `Upload failed (${response.status}). Please try again.`
+
+    try {
+      const body = await response.json()
+      message = body.detail || body.message || body.title || message
+    } catch {
+      // Keep the status-based fallback when the server returns no JSON.
+    }
+
+    throw new Error(message)
   }
 
   return response
