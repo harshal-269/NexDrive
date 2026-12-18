@@ -8,6 +8,9 @@ export default function FileTable({
   onPreview,
   onDownload,
   onDelete,
+  onRestore,
+  onPermanentDelete,
+  isBinView = false,
   busy,
 }) {
   return (
@@ -69,6 +72,9 @@ export default function FileTable({
                     onPreview={onPreview}
                     onDownload={onDownload}
                     onDelete={onDelete}
+                    onRestore={onRestore}
+                    onPermanentDelete={onPermanentDelete}
+                    isBinView={isBinView}
                     busy={busy}
                   />
                 </td>
