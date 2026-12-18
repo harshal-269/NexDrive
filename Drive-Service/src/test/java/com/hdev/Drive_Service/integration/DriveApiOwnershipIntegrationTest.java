@@ -190,7 +190,7 @@ class DriveApiOwnershipIntegrationTest {
     }
 
     @Test
-    void ownerCannotDeleteNonEmptyFolder() throws Exception {
+    void ownerCanMoveNonEmptyFolderToBin() throws Exception {
         DriveItem folder = itemService.create(
                 "folder-with-content",
                 userA,
