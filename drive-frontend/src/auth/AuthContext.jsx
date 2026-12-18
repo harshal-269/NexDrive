@@ -123,7 +123,8 @@ export function AuthProvider({ children }) {
       refreshAccessToken: refresh,
       onAuthFailure: () => {
         clearSession()
-        window.location.assign('/login')
+        // Replace the expired protected page so Back cannot reopen it.
+        window.location.replace('/login')
       },
     })
   }, [refresh, clearSession])
