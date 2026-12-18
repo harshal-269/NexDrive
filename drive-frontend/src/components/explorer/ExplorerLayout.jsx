@@ -893,11 +893,19 @@ async function openPreview(item) {
                 </div>
               )}
               {preview.status === 'ready' && preview.type === 'pdf' && (
-                <iframe
+                <object
                   className="file-preview-pdf"
-                  src={preview.url}
-                  title={`Preview of ${preview.item.name}`}
-                />
+                  data={preview.url}
+                  type="application/pdf"
+                  aria-label={`Preview of ${preview.item.name}`}
+                >
+                  <div className="file-preview-pdf-fallback">
+                    <p>This browser cannot display the PDF inside NexDrive.</p>
+                    <a href={preview.url} target="_blank" rel="noopener noreferrer">
+                      Open PDF in a new tab
+                    </a>
+                  </div>
+                </object>
               )}
               {preview.status === 'ready' && preview.type === 'image' && (
                 <img
