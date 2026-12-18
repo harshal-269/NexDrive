@@ -125,6 +125,14 @@ public class DriveController {
         drive.trash(id, authenticatedUserId(jwt));
     }
 
+    @DeleteMapping("/items/{id}/permanent")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void permanentlyDeleteFromDrive(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal Jwt jwt) {
+        drive.permanentlyDeleteActive(id, authenticatedUserId(jwt));
+    }
+
     @GetMapping("/bin")
     public List<DriveItem> listBin(@AuthenticationPrincipal Jwt jwt) {
         return drive.listBin(authenticatedUserId(jwt));
