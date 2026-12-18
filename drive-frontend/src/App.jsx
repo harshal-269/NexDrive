@@ -1,10 +1,10 @@
-
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   BrowserRouter,
   Navigate,
   Route,
   Routes,
+  useNavigate,
 } from 'react-router-dom'
 
 import ExplorerLayout from './components/explorer/ExplorerLayout.jsx'
@@ -21,6 +21,7 @@ import {
 
 import { AuthProvider, useAuth } from './auth/AuthContext.jsx'
 import ProtectedRoute from './auth/ProtectedRoute.jsx'
+import PublicOnlyRoute from './auth/PublicOnlyRoute.jsx'
 
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
@@ -29,6 +30,7 @@ import OAuthCallback from './pages/OAuthCallback.jsx'
 
 function DrivePage() {
   const { logout } = useAuth()
+  const navigate = useNavigate()
 
   const [items, setItems] = useState([])
   const [binItems, setBinItems] = useState([])
@@ -189,7 +191,8 @@ function DrivePage() {
       // cannot be reached. Continue to the login screen either way.
     }
 
-    window.location.replace('/login')
+    // Replace the protected page instead of adding a login entry behind it.
+    navigate('/login', { replace: true })
   }
 
   return (
@@ -222,9 +225,12 @@ function AppRoutes() {
     <Routes>
       <Route path="/" element={<Navigate to="/drive" replace />} />
 
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route element={<PublicOnlyRoute />}>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+      </Route>
+
       <Route path="/oauth/callback" element={<OAuthCallback />} />
 
       <Route element={<ProtectedRoute />}>
