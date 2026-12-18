@@ -105,7 +105,7 @@ function sendUploadRequest(path, formData, onProgress) {
       }
 
       if (!response.ok) {
-        let message = `Request failed (${xhr.status})`
+        let message = `Upload failed (${xhr.status}). Please try again.`
 
         try {
           const body = JSON.parse(xhr.responseText)
@@ -148,23 +148,21 @@ export async function uploadRequestWithProgress(
     onProgress
   )
 
-  if (response.status === 401 && getAccessToken()) {
-    const refreshed = await refreshAccessToken()
+  if (response.status === 401) {
+    const refreshed = getAccessToken() ? await refreshAccessToken() : false
 
     if (refreshed) {
-      response = await sendUploadRequest(
-        path,
-        formData,
-        onProgress
-      )
-    } else {
+      response = await sendUploadRequest(path, formData, onProgress)
+    }
+
+    if (response.status === 401) {
       onAuthFailure()
       throw new Error('Your session has expired. Please sign in again.')
     }
   }
 
   if (!response.ok) {
-    throw new Error(`Request failed (${response.status})`)
+    throw new Error('The upload could not be completed. Please check the file and try again.')
   }
 
   return response
