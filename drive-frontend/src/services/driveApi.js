@@ -113,10 +113,12 @@ export async function restoreItem(id) {
   })
 }
 
-export async function permanentlyDeleteItem(id) {
-  await request(`/api/bin/${encodeURIComponent(id)}`, {
-    method: 'DELETE'
-  })
+export async function permanentlyDeleteItem(id, fromBin = true) {
+  const endpoint = fromBin
+    ? `/api/bin/${encodeURIComponent(id)}`
+    : `/api/items/${encodeURIComponent(id)}/permanent`
+
+  await request(endpoint, { method: 'DELETE' })
 }
 
 export async function emptyBin() {
