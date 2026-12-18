@@ -11,7 +11,11 @@ import ExplorerLayout from './components/explorer/ExplorerLayout.jsx'
 import {
   createFolder,
   deleteItem,
+  emptyBin,
+  listBin,
   listItems,
+  permanentlyDeleteItem,
+  restoreItem,
   uploadFile
 } from './services/driveApi.js'
 
@@ -27,6 +31,8 @@ function DrivePage() {
   const { logout } = useAuth()
 
   const [items, setItems] = useState([])
+  const [binItems, setBinItems] = useState([])
+  const [activeSection, setActiveSection] = useState('drive')
   const [folderStack, setFolderStack] = useState([])
   const currentFolder = folderStack.at(-1) ?? null
 
@@ -35,6 +41,7 @@ function DrivePage() {
   const [uploadProgress, setUploadProgress] = useState(null)
 
   const requestGeneration = useRef(0)
+  const binRequestGeneration = useRef(0)
 
   const refresh = useCallback(async () => {
     const generation = ++requestGeneration.current
@@ -59,7 +66,34 @@ function DrivePage() {
     }
   }, [currentFolder])
 
+  const refreshBin = useCallback(async () => {
+    const generation = ++binRequestGeneration.current
+    setLoading(true)
+    setError('')
+    try {
+      const nextItems = await listBin()
+      if (generation === binRequestGeneration.current) setBinItems(nextItems)
+    } catch (requestError) {
+      if (generation === binRequestGeneration.current) setError(requestError.message)
+    } finally {
+      if (generation === binRequestGeneration.current) setLoading(false)
+    }
+  }, [])
+
+  function showBin() {
+    setActiveSection('bin')
+    setFolderStack([])
+    refreshBin()
+  }
+
+  function showDrive() {
+    setActiveSection('drive')
+    setFolderStack([])
+    refresh()
+  }
+
   function navigateTo(folder) {
+    setActiveSection('drive')
     if (!folder) {
       setFolderStack([])
       return
@@ -122,7 +156,22 @@ function DrivePage() {
 
   async function handleDelete(item) {
     await deleteItem(item.id)
-    return refresh()
+    return activeSection === 'bin' ? refreshBin() : refresh()
+  }
+
+  async function handlePermanentDelete(item) {
+    await permanentlyDeleteItem(item.id)
+    return activeSection === 'bin' ? refreshBin() : refresh()
+  }
+
+  async function handleRestore(item) {
+    await restoreItem(item.id)
+    return refreshBin()
+  }
+
+  async function handleEmptyBin() {
+    await emptyBin()
+    return refreshBin()
   }
 
   async function handleLogout() {
@@ -138,15 +187,21 @@ function DrivePage() {
 
   return (
     <ExplorerLayout
-      items={items}
-      currentFolder={currentFolder}
+      items={activeSection === 'bin' ? binItems : items}
+      isBinView={activeSection === 'bin'}
+      onShowBin={showBin}
+      onShowDrive={showDrive}
+      onPermanentDelete={handlePermanentDelete}
+      onRestore={handleRestore}
+      onEmptyBin={handleEmptyBin}
+      currentFolder={activeSection === 'bin' ? null : currentFolder}
       folderStack={folderStack}
       onNavigate={navigateTo}
       onNavigateToBreadcrumb={navigateToBreadcrumb}
       onCreateFolder={handleCreateFolder}
       onUpload={handleUpload}
       onDelete={handleDelete}
-      onRefresh={refresh}
+      onRefresh={activeSection === 'bin' ? refreshBin : refresh}
       onLogout={handleLogout}
       loading={loading}
       error={error}
