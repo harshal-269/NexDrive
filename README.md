@@ -36,6 +36,7 @@ The project demonstrates practical full-stack engineering concepts including ser
 - [Technology Stack](#technology-stack)
 - [Services](#services)
 - [Deployment](#deployment)
+- [Documentation](#documentation)
 - [Run Locally](#run-locally)
 - [Repository Structure](#repository-structure)
 - [Engineering Focus](#engineering-focus)
@@ -136,6 +137,22 @@ The application is deployed across separate frontend and backend services.
 | Storage Service | Render | [Service URL](https://nexdrive-storage-service-xjcn.onrender.com) |
 
 **Note:** Services hosted on Render's free tier may spin down after inactivity. The first request after an idle period can take longer while the service starts.
+
+## Documentation
+
+Detailed technical documentation is available in the [docs/](docs/) directory.
+
+| Guide | Description |
+|---|---|
+| [Architecture](docs/architecture.md) | Service boundaries, communication paths and system architecture |
+| [API Reference](docs/api-reference.md) | Auth, Drive and internal Storage API routes |
+| [Data Model](docs/data-model.md) | JPA entities, relationships and metadata ownership |
+| [Authentication Flow](docs/authentication-flow.md) | Email verification, JWT lifecycle, refresh, logout and Google OAuth |
+| [File Upload Flow](docs/file-upload-flow.md) | Validation, upload/download, Recycle Bin and storage providers |
+| [Configuration Reference](docs/configuration.md) | Environment variables and service configuration |
+| [Local Development](docs/local-development.md) | Prerequisites, startup, tests and troubleshooting |
+
+The guides are maintained against the repository source. Verify hosting dashboards and deployed environment settings separately; never commit secrets or private keys.
 
 ## Run Locally
 
