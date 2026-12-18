@@ -9,6 +9,9 @@ export default function FileGrid({
   onPreview,
   onDownload,
   onDelete,
+  onRestore,
+  onPermanentDelete,
+  isBinView = false,
   busy,
 }) {
   return (
@@ -26,6 +29,9 @@ export default function FileGrid({
                 onPreview={onPreview}
                 onDownload={onDownload}
                 onDelete={onDelete}
+                onRestore={onRestore}
+                onPermanentDelete={onPermanentDelete}
+                isBinView={isBinView}
                 busy={busy}
               />
             </div>
