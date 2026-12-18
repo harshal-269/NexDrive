@@ -122,8 +122,34 @@ public class DriveController {
     public void delete(
             @PathVariable UUID id,
             @AuthenticationPrincipal Jwt jwt) {
+        drive.trash(id, authenticatedUserId(jwt));
+    }
 
-        drive.delete(id, authenticatedUserId(jwt));
+    @GetMapping("/bin")
+    public List<DriveItem> listBin(@AuthenticationPrincipal Jwt jwt) {
+        return drive.listBin(authenticatedUserId(jwt));
+    }
+
+    @PostMapping("/bin/{id}/restore")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void restore(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal Jwt jwt) {
+        drive.restore(id, authenticatedUserId(jwt));
+    }
+
+    @DeleteMapping("/bin/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void permanentlyDelete(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal Jwt jwt) {
+        drive.permanentlyDelete(id, authenticatedUserId(jwt));
+    }
+
+    @DeleteMapping("/bin")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void emptyBin(@AuthenticationPrincipal Jwt jwt) {
+        drive.emptyBin(authenticatedUserId(jwt));
     }
 
     // Returns storage usage belonging only to the authenticated user.
