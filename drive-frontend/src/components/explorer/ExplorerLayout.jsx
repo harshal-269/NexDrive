@@ -42,7 +42,8 @@ function loadPreferences() {
 
     return {
       view: saved.view === 'grid' ? 'grid' : 'list',
-      search: typeof saved.search === 'string' ? saved.search : '',
+      // Search is transient and must not carry over to another login session.
+      search: '',
       filter: FILTERS.some((filter) => filter.id === saved.filter)
         ? saved.filter
         : 'all',
@@ -217,7 +218,9 @@ export default function ExplorerLayout({
 
   useEffect(() => {
     try {
-      localStorage.setItem(PREFERENCES_KEY, JSON.stringify(preferences))
+      // Persist layout preferences, but never persist the search query.
+      const { search: _search, ...savedPreferences } = preferences
+      localStorage.setItem(PREFERENCES_KEY, JSON.stringify(savedPreferences))
     } catch {
       // Preferences remain available for the current session.
     }
