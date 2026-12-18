@@ -211,14 +211,16 @@ class DriveApiOwnershipIntegrationTest {
 
         mockMvc.perform(delete("/api/items/{id}", folder.getId())
                         .with(jwt().jwt(token -> token.subject(userA.toString()))))
-                .andExpect(status().isConflict());
+                .andExpect(status().isNoContent());
 
         org.assertj.core.api.Assertions.assertThat(
                 itemRepository.findByIdAndOwnerId(folder.getId(), userA)
-        ).isPresent();
+        ).get().extracting(DriveItem::getStatus)
+                .isEqualTo(DriveItem.Status.TRASHED);
         org.assertj.core.api.Assertions.assertThat(
                 itemRepository.findByIdAndOwnerId(child.getId(), userA)
-        ).isPresent();
+        ).get().extracting(DriveItem::getStatus)
+                .isEqualTo(DriveItem.Status.TRASHED);
 
         verifyNoInteractions(storageClient);
     }
