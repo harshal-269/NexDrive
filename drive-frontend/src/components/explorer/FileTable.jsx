@@ -21,7 +21,7 @@ export default function FileTable({
             <th className="name-column">Name</th>
             <th>Type</th>
             <th>File size</th>
-            <th>Date added</th>
+            <th>{isBinView ? 'Deleted on' : 'Date added'}</th>
             <th className="actions-column">
               <span className="visually-hidden">Actions</span>
             </th>
