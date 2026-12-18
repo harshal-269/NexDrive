@@ -280,7 +280,6 @@ public class ItemService {
                 .filter(item -> subtreeIds.contains(item.getId()))
                 .filter(item -> item.getStatus() == DriveItem.Status.TRASHED)
                 .toList();
-        removed.forEach(item -> itemRepository.deleteByIdAndOwnerId(item.getId(), ownerId));
         return removed;
     }
 
