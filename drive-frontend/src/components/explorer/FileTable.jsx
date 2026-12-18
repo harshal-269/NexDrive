@@ -39,7 +39,7 @@ export default function FileTable({
                 <td>
                   <div className="name-cell">
                     <FileTypeIcon item={item} />
-                    {folder ? (
+                    {folder && !isBinView ? (
                       <button
                         type="button"
                         className="name-button"
@@ -48,7 +48,7 @@ export default function FileTable({
                       >
                         {item.name}
                       </button>
-                    ) : (
+                    ) : !isBinView ? (
                       <button
                         type="button"
                         className="name-button file-preview-trigger"
@@ -58,6 +58,8 @@ export default function FileTable({
                       >
                         {item.name}
                       </button>
+                    ) : (
+                      <span className="name-button">{item.name}</span>
                     )}
                   </div>
                 </td>
@@ -65,7 +67,7 @@ export default function FileTable({
                 <td className="muted-cell">
                   {folder ? '—' : formatBytes(item.size)}
                 </td>
-                <td className="muted-cell">{formatDate(item.createAt)}</td>
+                <td className="muted-cell">{formatDate(isBinView ? item.deletedAt : item.createAt)}</td>
                 <td>
                   <ItemActions
                     item={item}
