@@ -526,7 +526,7 @@ async function openPreview(item) {
       </header>
 
       <aside className="sidebar workspace-sidebar">
-        <Button
+        {!isBinView && <Button
           className="new-button"
           onClick={() => {
             setFolderName('')
@@ -536,7 +536,7 @@ async function openPreview(item) {
         >
           <span className="new-plus" aria-hidden="true">＋</span>
           New folder
-        </Button>
+        </Button>}
 
         <div className="sidebar-section-label">WORKSPACE</div>
 
@@ -644,7 +644,7 @@ async function openPreview(item) {
               </button>
             </div>
 
-            <Button
+            {!isBinView && <Button
               variant="secondary"
               onClick={() => inputRef.current?.click()}
               disabled={busy || loggingOut || isUploading}
@@ -653,7 +653,7 @@ async function openPreview(item) {
                 <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5.5h14V14" />
               </svg>
               Upload files
-            </Button>
+            </Button>}
 
             <input
               ref={inputRef}
@@ -792,7 +792,7 @@ async function openPreview(item) {
           ) : loading ? (
             <LoadingState />
           ) : items.length === 0 ? (
-            <EmptyState />
+            <EmptyState isBinView={isBinView} />
           ) : filteredItems.length === 0 ? (
             <div className="no-results">
               <h3>No matching files</h3>
