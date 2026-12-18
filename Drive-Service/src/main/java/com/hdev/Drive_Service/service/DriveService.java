@@ -115,6 +115,11 @@ public class DriveService {
         itemService.trash(id, ownerId);
     }
 
+    /** Backward-compatible alias; user deletes now move items to Bin. */
+    public void delete(UUID id, UUID ownerId) {
+        trash(id, ownerId);
+    }
+
     public List<DriveItem> listBin(UUID ownerId) {
         return itemService.listBin(ownerId);
     }
