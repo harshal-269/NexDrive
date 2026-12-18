@@ -6,6 +6,13 @@ import {
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024
 
+// Keep this list aligned with Drive-Service FileValidationService.
+const ALLOWED_UPLOAD_EXTENSIONS = new Set([
+  'jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf',
+  'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx',
+  'txt', 'csv', 'zip',
+])
+
 export async function listItems(parentId = null) {
   const query = parentId
     ? `?parentId=${encodeURIComponent(parentId)}`
@@ -25,6 +32,16 @@ export async function createFolder(name, parentId = null) {
 export async function uploadFile(file, parentId = null, onProgress) {
   if (!file) {
     throw new Error('Please select a file to upload.')
+  }
+
+  const extension = file.name?.includes('.')
+    ? file.name.split('.').pop().toLowerCase()
+    : ''
+
+  if (!ALLOWED_UPLOAD_EXTENSIONS.has(extension)) {
+    throw new Error(
+      `“${extension ? `.${extension}` : file.name}” files are not supported. Allowed formats: PDF, Word, Excel, PowerPoint, images (JPG, PNG, GIF, WebP), TXT, CSV and ZIP.`
+    )
   }
 
   if (file.size > MAX_FILE_SIZE_BYTES) {
