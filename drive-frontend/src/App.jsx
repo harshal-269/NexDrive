@@ -160,7 +160,7 @@ function DrivePage() {
   }
 
   async function handlePermanentDelete(item) {
-    await permanentlyDeleteItem(item.id)
+    await permanentlyDeleteItem(item.id, activeSection === 'bin')
     return activeSection === 'bin' ? refreshBin() : refresh()
   }
 
