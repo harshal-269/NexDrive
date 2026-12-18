@@ -3197,19 +3197,22 @@ a {
 
 
 /* =========================================
-   MOBILE WORKSPACE RESPONSIVE POLISH
-   Desktop styles remain unchanged.
+   MOBILE WORKSPACE — STRUCTURAL LAYOUT
+   Desktop layout is intentionally untouched.
 ========================================= */
 @media (max-width: 700px) {
   .topbar.workspace-header {
-    height: var(--header-height);
-    grid-template-columns: 34px minmax(0, 1fr) 42px;
-    gap: 9px;
-    padding: 0 12px;
+    position: fixed;
+    inset: 0 0 auto;
+    height: 60px;
+    grid-template-columns: 36px minmax(0, 1fr) 40px;
+    gap: 10px;
+    padding: 0 14px;
   }
 
   .topbar.workspace-header .brand {
-    width: 34px;
+    width: 36px;
+    height: 36px;
     overflow: hidden;
   }
 
@@ -3217,244 +3220,345 @@ a {
   .topbar.workspace-header .brand-mark { flex: 0 0 30px; }
 
   .topbar.workspace-header .header-search {
-    min-width: 0;
     width: 100%;
-    height: 38px;
+    min-width: 0;
+    height: 40px;
     justify-self: stretch;
-    gap: 8px;
-    padding: 0 10px;
+    gap: 9px;
+    padding: 0 11px;
   }
 
   .topbar.workspace-header .header-search input {
+    width: 100%;
     min-width: 0;
-    font-size: 12px;
+    font-size: 13px;
   }
 
-  .topbar.workspace-header .account-menu { width: 42px; }
-  .topbar.workspace-header .account-trigger { width: 42px; padding: 0; }
+  .topbar.workspace-header .account-menu { width: 40px; }
+  .topbar.workspace-header .account-trigger {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+  }
   .topbar.workspace-header .account-chevron { display: none; }
 
+  /* Reset every desktop fixed-sidebar offset before placing it in document flow. */
   .workspace-sidebar {
-    position: sticky;
-    top: var(--header-height);
-    z-index: 15;
+    position: relative;
+    inset: auto;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    z-index: 5;
     width: 100%;
     height: auto;
-    min-height: 54px;
-    flex: 0 0 auto;
+    min-height: 0;
+    margin: 60px 0 0;
+    padding: 12px 14px;
+    display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 8px;
-    padding: 7px 12px;
+    gap: 12px;
     overflow: visible;
+    border-right: 0;
+    border-bottom: 1px solid #e8eaed;
     background: #fff;
-    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
   }
 
   .workspace-sidebar .new-button {
-    min-width: 0;
-    min-height: 36px;
+    min-height: 38px;
+    flex: 0 0 auto;
     margin: 0;
-    padding-inline: 11px;
+    padding: 0 12px;
     white-space: nowrap;
+    font-size: 12px;
   }
+
+  .workspace-sidebar .sidebar-section-label { display: none; }
 
   .workspace-sidebar .side-nav {
     min-width: 0;
-    display: flex;
     flex: 1 1 auto;
-    gap: 6px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
   }
 
   .workspace-sidebar .nav-item {
-    min-height: 36px;
-    flex: 1 1 0;
+    min-width: 0;
+    min-height: 38px;
+    flex: 0 1 auto;
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    padding: 0 9px;
+    gap: 7px;
+    padding: 0 10px;
     white-space: nowrap;
+    font-size: 12px;
   }
+
+  .workspace-sidebar .nav-item svg {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+  }
+
+  .workspace-sidebar .sidebar-current-folder { display: none; }
+  .workspace-sidebar .sidebar-bottom { display: none; }
 
   .workspace-main {
     width: 100%;
     min-width: 0;
-    margin-left: 0;
-    padding: 0 14px 20px;
+    min-height: 0;
+    margin: 0;
+    padding: 14px 14px 24px;
+    overflow: visible;
   }
 
-  .workspace-main .breadcrumbs-row {
-    min-height: 38px;
-    overflow: hidden;
-  }
-
-  .workspace-main .breadcrumbs {
-    min-width: 0;
-    overflow-x: auto;
-    white-space: nowrap;
-  }
+  .workspace-main .breadcrumbs-row { display: none; }
 
   .workspace-heading {
     min-height: 0;
-    align-items: center;
+    margin: 0 0 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
     gap: 12px;
-    margin: 5px 0 14px;
   }
 
   .workspace-heading .toolbar-heading { min-width: 0; }
 
+  .workspace-heading .section-kicker {
+    font-size: 10px;
+    letter-spacing: .7px;
+  }
+
   .workspace-heading .toolbar-heading h1 {
-    overflow: hidden;
-    font-size: 21px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    margin: 3px 0 0;
+    font-size: 23px;
+    line-height: 1.2;
+    letter-spacing: -.45px;
   }
 
   .workspace-actions {
-    width: auto;
-    max-width: 100%;
-    flex: 0 0 auto;
-    gap: 7px;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
   }
 
-  .workspace-actions .button { min-height: 36px; }
+  .workspace-actions .view-switch { flex: 0 0 auto; }
+
+  .workspace-actions .button {
+    min-height: 40px;
+    padding-inline: 13px;
+    font-size: 12px;
+  }
 
   .workspace-content {
+    width: 100%;
     min-width: 0;
-    min-height: 300px;
+    min-height: 0;
     overflow: hidden;
+    border: 1px solid #e8eaed;
+    border-radius: 10px;
   }
 
+  /* Four filter chips on row one; count and sort on row two. */
   .workspace-content .file-filters {
+    min-width: 0;
+    min-height: 0;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, auto);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: auto auto;
     align-items: center;
-    gap: 8px 5px;
-    min-height: 0;
-    padding: 10px;
+    gap: 9px 5px;
+    padding: 12px;
     overflow: visible;
   }
 
   .workspace-content .filter-chip {
     min-width: 0;
-    min-height: 34px;
-    padding: 0 4px;
+    min-height: 36px;
+    padding: 0 3px;
     overflow: hidden;
     font-size: 10px;
+    text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .workspace-content .filter-count {
-    grid-column: 1;
+    grid-column: 1 / 2;
     grid-row: 2;
     justify-self: start;
     margin: 0;
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .workspace-content .workspace-sort-label {
     grid-column: 2 / 5;
     grid-row: 2;
     min-width: 0;
+    display: flex;
     justify-content: flex-end;
-    gap: 6px;
-    font-size: 10px;
+    gap: 7px;
+    font-size: 11px;
   }
 
   .workspace-content .workspace-sort {
+    width: min(100%, 158px);
     min-width: 0;
-    width: min(100%, 150px);
-    height: 32px;
-    padding: 0 22px 0 8px;
+    height: 36px;
+    padding: 0 25px 0 9px;
     font-size: 11px;
   }
 
   .workspace-content .workspace-reset {
-    grid-column: 5;
-    grid-row: 2;
+    grid-column: 4;
+    grid-row: 1;
     width: auto;
     justify-self: end;
+    margin: 0;
     padding: 4px 2px;
     font-size: 10px;
   }
 
   .workspace-content .file-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
-    padding: 10px;
+    gap: 10px;
+    padding: 11px;
   }
 
   .workspace-content .file-card {
     min-width: 0;
     padding: 11px;
+    border-radius: 9px;
   }
 
   .workspace-content .file-card-top {
-    gap: 6px;
-    margin-bottom: 11px;
+    min-width: 0;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 12px;
   }
 
   .workspace-content .file-card .file-icon.large {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
   }
 
   .workspace-content .file-card .row-actions {
     min-width: 0;
-    gap: 2px;
+    display: flex;
+    gap: 1px;
+    opacity: 1;
   }
 
   .workspace-content .file-card .row-actions button {
     width: 27px;
     height: 27px;
-    padding: 5px;
+    flex: 0 0 27px;
+    padding: 4px;
   }
 
-  .workspace-content .file-card-name { font-size: 11px; }
-  .workspace-content .file-card-detail { gap: 4px; font-size: 9px; }
-  .workspace-content .file-table { min-width: 0; width: 100%; }
+  .workspace-content .file-card .row-actions svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .workspace-content .file-card-name {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .workspace-content .file-card-detail {
+    gap: 4px;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .workspace-content .file-table { width: 100%; min-width: 0; }
 
   .developer-footer {
-    gap: 8px;
-    padding-inline: 4px;
+    justify-content: center;
+    gap: 7px 12px;
+    margin-top: 18px;
+    padding: 13px 4px 4px;
     font-size: 10px;
+    text-align: center;
   }
 
   .workspace-main,
   .workspace-content,
-  .file-grid,
-  .file-card { max-width: 100%; }
+  .workspace-content .file-grid,
+  .workspace-content .file-card { max-width: 100%; }
 }
 
-@media (max-width: 380px) {
-  .workspace-sidebar { gap: 6px; padding-inline: 9px; }
+@media (max-width: 390px) {
+  .workspace-sidebar {
+    gap: 8px;
+    padding-inline: 10px;
+  }
 
   .workspace-sidebar .new-button {
-    padding-inline: 8px;
+    padding-inline: 9px;
     font-size: 11px;
   }
 
   .workspace-sidebar .nav-item {
     gap: 5px;
-    padding-inline: 6px;
+    padding-inline: 7px;
     font-size: 11px;
   }
 
   .workspace-main { padding-inline: 10px; }
-  .workspace-content .file-grid { gap: 7px; padding: 8px; }
+
+  .workspace-content .file-filters {
+    gap: 7px 3px;
+    padding: 9px;
+  }
+
+  .workspace-content .filter-chip { font-size: 9px; }
+
+  .workspace-content .workspace-sort {
+    width: min(100%, 142px);
+    font-size: 10px;
+  }
+
+  .workspace-content .file-grid {
+    gap: 8px;
+    padding: 9px;
+  }
+
   .workspace-content .file-card { padding: 9px; }
 
   .workspace-content .file-card .row-actions button {
-    width: 24px;
-    height: 24px;
-    padding: 4px;
+    width: 25px;
+    height: 25px;
+    flex-basis: 25px;
   }
 }
 
 @media (max-width: 340px) {
-  .workspace-content .file-grid { grid-template-columns: minmax(0, 1fr); }
-  .workspace-content .file-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .workspace-content .filter-count { grid-column: 1 / 2; }
-  .workspace-content .workspace-sort-label { grid-column: 2 / 5; }
-  .workspace-content .workspace-reset { grid-column: 4; grid-row: 1; }
+  .topbar.workspace-header {
+    grid-template-columns: 32px minmax(0, 1fr) 36px;
+    gap: 7px;
+    padding-inline: 9px;
+  }
+
+  .workspace-sidebar .new-button { font-size: 10px; }
+  .workspace-sidebar .nav-item { padding-inline: 5px; font-size: 10px; }
+
+  .workspace-content .file-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
