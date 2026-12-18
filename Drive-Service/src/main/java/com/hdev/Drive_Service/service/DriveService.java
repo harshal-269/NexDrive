@@ -111,19 +111,55 @@ public class DriveService {
         );
     }
 
-    public void delete(UUID id, UUID ownerId) {
-        DriveItem item = itemService.delete(id, ownerId);
+    public void trash(UUID id, UUID ownerId) {
+        itemService.trash(id, ownerId);
+    }
 
-        try {
+    public List<DriveItem> listBin(UUID ownerId) {
+        return itemService.listBin(ownerId);
+    }
+
+    public void restore(UUID id, UUID ownerId) {
+        itemService.restore(id, ownerId);
+    }
+
+    public void permanentlyDelete(UUID id, UUID ownerId) {
+        List<DriveItem> items = itemService.permanentlyDelete(id, ownerId);
+        permanentlyRemoveObjectsAndMetadata(items);
+    }
+
+    private void permanentlyRemoveObjectsAndMetadata(List<DriveItem> items) {
+        for (DriveItem item : items) {
             if (item.getKind() == DriveItem.Kind.FILE) {
-                storageClient.delete(id);
+                storageClient.delete(item.getId());
             }
+        }
+        for (DriveItem item : items) {
+            itemService.remove(item.getId(), item.getOwnerId());
+        }
+    }
 
-            itemService.remove(item.getId(), ownerId);
-
-        } catch (RuntimeException e) {
-            log.error("Could not delete Drive item {}", id, e);
-            throw e;
+    /**
+     * Permanently removes items that have remained in Bin for 30 days.
+     * Runs hourly; object deletion happens before metadata removal so a
+     * temporary storage failure does not silently orphan an R2 object.
+     */
+    @org.springframework.scheduling.annotation.Scheduled(
+            fixedDelayString = "PT1H",
+            initialDelayString = "PT5M"
+    )
+    public void cleanupExpiredTrash() {
+        java.time.Instant cutoff = java.time.Instant.now().minus(java.time.Duration.ofDays(30));
+        List<DriveItem> expired = itemService.findExpiredTrash(cutoff);
+        for (DriveItem item : expired) {
+            try {
+                if (item.getKind() == DriveItem.Kind.FILE) {
+                    storageClient.delete(item.getId());
+                }
+                itemService.remove(item.getId(), item.getOwnerId());
+            } catch (RuntimeException exception) {
+                log.warn("Could not clean expired Bin item {}", item.getId(), exception);
+            }
         }
     }
 
