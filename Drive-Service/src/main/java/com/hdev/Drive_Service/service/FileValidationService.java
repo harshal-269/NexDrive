@@ -21,7 +21,7 @@ public class FileValidationService {
 
     private static final long MAX_FILE_SIZE_BYTES = 10L * 1024L * 1024L;
 
-    // Conservative initial allow-list. OOXML formats can be added after parser tests.
+    // Explicit allow-list for safe document formats. Executables and unknown types stay blocked.
     private static final Map<String, Set<String>> ALLOWED_TYPES = Map.ofEntries(
             Map.entry("jpg", Set.of("image/jpeg")),
             Map.entry("jpeg", Set.of("image/jpeg")),
@@ -29,6 +29,12 @@ public class FileValidationService {
             Map.entry("gif", Set.of("image/gif")),
             Map.entry("webp", Set.of("image/webp")),
             Map.entry("pdf", Set.of("application/pdf")),
+            Map.entry("doc", Set.of("application/msword")),
+            Map.entry("docx", Set.of("application/vnd.openxmlformats-officedocument.wordprocessingml.document")),
+            Map.entry("xls", Set.of("application/vnd.ms-excel")),
+            Map.entry("xlsx", Set.of("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")),
+            Map.entry("ppt", Set.of("application/vnd.ms-powerpoint")),
+            Map.entry("pptx", Set.of("application/vnd.openxmlformats-officedocument.presentationml.presentation")),
             Map.entry("txt", Set.of("text/plain")),
             Map.entry("csv", Set.of("text/plain", "text/csv", "application/csv")),
             Map.entry("zip", Set.of("application/zip", "application/x-zip-compressed"))
