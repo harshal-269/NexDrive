@@ -215,11 +215,14 @@ public class ItemService {
 
         for (DriveItem candidate : ownedItems) {
             if (subtreeIds.contains(candidate.getId())) {
-                if (candidate.getStatus() != DriveItem.Status.READY) {
+                if (candidate.getStatus() == DriveItem.Status.PENDING
+                        || candidate.getStatus() == DriveItem.Status.DELETING) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "Folder contains an item that is not ready");
                 }
-                candidate.setStatus(DriveItem.Status.TRASHED);
-                candidate.setDeletedAt(deletedAt);
+                if (candidate.getStatus() == DriveItem.Status.READY) {
+                    candidate.setStatus(DriveItem.Status.TRASHED);
+                    candidate.setDeletedAt(deletedAt);
+                }
             }
         }
         return root;
@@ -264,7 +267,8 @@ public class ItemService {
         java.util.Set<UUID> subtreeIds = collectSubtreeIds(id, all);
         for (DriveItem candidate : all) {
             if (subtreeIds.contains(candidate.getId())
-                    && candidate.getStatus() == DriveItem.Status.TRASHED) {
+                    && candidate.getStatus() == DriveItem.Status.TRASHED
+                    && java.util.Objects.equals(candidate.getDeletedAt(), root.getDeletedAt())) {
                 candidate.setStatus(DriveItem.Status.READY);
                 candidate.setDeletedAt(null);
             }
