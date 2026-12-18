@@ -87,7 +87,7 @@ public class ItemService {
 
     /**
      * Returns the total file storage currently recorded for an owner.
-     * PENDING and DELETING file records remain included until removed.
+     * PENDING, DELETING and TRASHED file records remain included until removed.
      */
     @Transactional
     public long getStorageUsageBytes(UUID ownerId) {
@@ -103,7 +103,7 @@ public class ItemService {
 
     /**
      * The singleton lock serializes quota checks and metadata reservations.
-     * PENDING rows are included in usage, so concurrent uploads cannot
+     * PENDING and TRASHED rows are included in usage, so concurrent uploads cannot
      * reserve the same free capacity.
      */
 
