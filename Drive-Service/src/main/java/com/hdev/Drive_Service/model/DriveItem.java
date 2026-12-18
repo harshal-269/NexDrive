@@ -21,7 +21,7 @@ public class DriveItem {
     }
 
     public enum Status {
-        PENDING, READY, DELETING
+        PENDING, READY, DELETING, TRASHED
     }
 
     @Id
@@ -50,6 +50,9 @@ public class DriveItem {
 
     @Column(nullable = false)
     private Instant createAt;
+
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
 
     @Version
     private Long version;
@@ -138,6 +141,14 @@ public class DriveItem {
 
     public void setCreateAt(Instant createAt) {
         this.createAt = createAt;
+    }
+
+    public Instant getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(Instant deletedAt) {
+        this.deletedAt = deletedAt;
     }
 
     public Long getVersion() {
