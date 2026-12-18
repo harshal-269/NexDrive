@@ -378,8 +378,21 @@ async function openPreview(item) {
     const file = event.target.files?.[0]
     event.target.value = ''
 
-    if (file) {
-      await runAction(() => onUpload(file))
+    if (!file || mutationLock.current) return
+
+    // Upload failures are shown in the upload panel; they should not replace
+    // the entire file explorer with the generic page-level error state.
+    mutationLock.current = true
+    setBusy(true)
+    setActionError('')
+
+    try {
+      await onUpload(file)
+    } catch {
+      // DrivePage stores the specific upload message in uploadProgress.
+    } finally {
+      mutationLock.current = false
+      setBusy(false)
     }
   }
 
