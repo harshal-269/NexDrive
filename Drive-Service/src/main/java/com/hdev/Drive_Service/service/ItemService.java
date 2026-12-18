@@ -294,6 +294,25 @@ public class ItemService {
     }
 
     @Transactional
+    public List<DriveItem> permanentlyDeleteActive(UUID id, UUID ownerId) {
+        requireOwner(ownerId);
+        DriveItem root = itemRepository.findByIdAndOwnerId(id, ownerId)
+                .orElseThrow(ItemService::missing);
+        if (root.getStatus() != DriveItem.Status.READY) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Item is not available for permanent deletion");
+        }
+
+        List<DriveItem> all = itemRepository.findByOwnerId(ownerId);
+        java.util.Set<UUID> subtreeIds = collectSubtreeIds(id, all);
+        List<DriveItem> removed = all.stream()
+                .filter(item -> subtreeIds.contains(item.getId()))
+                .filter(item -> item.getStatus() == DriveItem.Status.READY
+                        || item.getStatus() == DriveItem.Status.TRASHED)
+                .toList();
+        return removed;
+    }
+
+    @Transactional
     public List<DriveItem> findExpiredTrash(java.time.Instant cutoff) {
         return itemRepository.findByStatusAndDeletedAtBefore(DriveItem.Status.TRASHED, cutoff);
     }
