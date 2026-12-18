@@ -226,6 +226,62 @@ class DriveApiOwnershipIntegrationTest {
     }
 
     @Test
+    void ownerCanMoveItemToBinAndRestoreIt() throws Exception {
+        DriveItem file = itemService.create(
+                "recoverable.txt",
+                userA,
+                null,
+                DriveItem.Kind.FILE,
+                12,
+                "text/plain"
+        );
+        itemService.ready(file.getId(), userA);
+
+        mockMvc.perform(delete("/api/items/{id}", file.getId())
+                        .with(jwt().jwt(token -> token.subject(userA.toString()))))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/bin")
+                        .with(jwt().jwt(token -> token.subject(userA.toString()))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(file.getId().toString()))
+                .andExpect(jsonPath("$[0].status").value("TRASHED"));
+
+        mockMvc.perform(post("/api/bin/{id}/restore", file.getId())
+                        .with(jwt().jwt(token -> token.subject(userA.toString()))))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/items")
+                        .with(jwt().jwt(token -> token.subject(userA.toString()))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("recoverable.txt"));
+
+        verifyNoInteractions(storageClient);
+    }
+
+    @Test
+    void ownerCanPermanentlyDeleteAnActiveFile() throws Exception {
+        DriveItem file = itemService.create(
+                "permanent.txt",
+                userA,
+                null,
+                DriveItem.Kind.FILE,
+                12,
+                "text/plain"
+        );
+        itemService.ready(file.getId(), userA);
+
+        mockMvc.perform(delete("/api/items/{id}/permanent", file.getId())
+                        .with(jwt().jwt(token -> token.subject(userA.toString()))))
+                .andExpect(status().isNoContent());
+
+        org.assertj.core.api.Assertions.assertThat(
+                itemRepository.findByIdAndOwnerId(file.getId(), userA)
+        ).isEmpty();
+        verify(storageClient).delete(file.getId());
+    }
+
+    @Test
     void uploadPersistsReadyMetadataForAuthenticatedOwner() throws Exception {
         MockMultipartFile file = new MockMultipartFile(
                 "file",
