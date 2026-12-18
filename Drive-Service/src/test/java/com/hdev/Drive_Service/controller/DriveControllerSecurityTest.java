@@ -147,7 +147,7 @@ class DriveControllerSecurityTest {
                         )))
                 .andExpect(status().isNoContent());
 
-        verify(driveService).delete(itemId, authenticatedUser);
+        verify(driveService).trash(itemId, authenticatedUser);
     }
 
     @Test
