@@ -97,28 +97,16 @@ function sendUploadRequest(path, formData, onProgress) {
       }
     })
 
-    xhr.addEventListener('load', async () => {
-      const response = {
+    xhr.addEventListener('load', () => {
+      // Resolve HTTP responses (including 401) so the caller can refresh
+      // authentication and retry before deciding whether the upload failed.
+      resolve({
         ok: xhr.status >= 200 && xhr.status < 300,
         status: xhr.status,
+        statusText: xhr.statusText,
+        responseText: xhr.responseText,
         json: async () => JSON.parse(xhr.responseText),
-      }
-
-      if (!response.ok) {
-        let message = `Request failed (${xhr.status})`
-
-        try {
-          const body = JSON.parse(xhr.responseText)
-          message = body.detail || body.message || body.title || message
-        } catch {
-          // Response may not contain JSON.
-        }
-
-        reject(new Error(message))
-        return
-      }
-
-      resolve(response)
+      })
     })
 
     xhr.addEventListener('error', () => {
@@ -148,23 +136,30 @@ export async function uploadRequestWithProgress(
     onProgress
   )
 
-  if (response.status === 401 && getAccessToken()) {
-    const refreshed = await refreshAccessToken()
+  if (response.status === 401) {
+    const refreshed = getAccessToken() ? await refreshAccessToken() : false
 
     if (refreshed) {
-      response = await sendUploadRequest(
-        path,
-        formData,
-        onProgress
-      )
-    } else {
+      response = await sendUploadRequest(path, formData, onProgress)
+    }
+
+    if (response.status === 401) {
       onAuthFailure()
       throw new Error('Your session has expired. Please sign in again.')
     }
   }
 
   if (!response.ok) {
-    throw new Error(`Request failed (${response.status})`)
+    let message = `Upload failed (${response.status}). Please try again.`
+
+    try {
+      const body = await response.json()
+      message = body.detail || body.message || body.title || message
+    } catch {
+      // Keep the status-based fallback when the server returns no JSON.
+    }
+
+    throw new Error(message)
   }
 
   return response

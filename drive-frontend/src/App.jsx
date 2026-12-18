@@ -43,6 +43,13 @@ function DrivePage() {
   const requestGeneration = useRef(0)
   const binRequestGeneration = useRef(0)
 
+  useEffect(() => {
+    if (uploadProgress?.status !== 'success') return undefined
+
+    const timeout = window.setTimeout(() => setUploadProgress(null), 3000)
+    return () => window.clearTimeout(timeout)
+  }, [uploadProgress?.status, uploadProgress?.fileName])
+
   const refresh = useCallback(async () => {
     const generation = ++requestGeneration.current
 
