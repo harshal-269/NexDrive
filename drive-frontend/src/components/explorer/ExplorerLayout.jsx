@@ -42,7 +42,8 @@ function loadPreferences() {
 
     return {
       view: saved.view === 'grid' ? 'grid' : 'list',
-      search: typeof saved.search === 'string' ? saved.search : '',
+      // Search is temporary UI state and must never survive a reload or login.
+      search: '',
       filter: FILTERS.some((filter) => filter.id === saved.filter)
         ? saved.filter
         : 'all',
@@ -210,7 +211,10 @@ export default function ExplorerLayout({
 
   useEffect(() => {
     try {
-      localStorage.setItem(PREFERENCES_KEY, JSON.stringify(preferences))
+      // Persist layout preferences, but never persist the search query.
+      // This prevents a previous session's search from filtering a new login.
+      const { search: _search, ...savedPreferences } = preferences
+      localStorage.setItem(PREFERENCES_KEY, JSON.stringify(savedPreferences))
     } catch {
       // Preferences remain available for the current session.
     }
