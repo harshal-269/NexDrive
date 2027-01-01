@@ -3593,3 +3593,162 @@ a {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* =========================================
+   NEXDRIVE DARK THEME
+   Scoped to the workspace; auth screens stay light.
+========================================= */
+.workspace-shell {
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.theme-toggle {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #dce2e9;
+  border-radius: 10px;
+  color: #344054;
+  background: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+.theme-toggle:hover { background: #f2f5f8; }
+.workspace-shell[data-theme="dark"] {
+  color-scheme: dark;
+  color: #e5eaf2;
+  background: #0b1120;
+}
+.workspace-shell[data-theme="dark"] .topbar,
+.workspace-shell[data-theme="dark"] .workspace-header,
+.workspace-shell[data-theme="dark"] .workspace-sidebar,
+.workspace-shell[data-theme="dark"] .workspace-main,
+.workspace-shell[data-theme="dark"] .workspace-content {
+  color: #e5eaf2;
+  background-color: #111a2b;
+  border-color: #263449;
+}
+.workspace-shell[data-theme="dark"] .workspace-main { background: #0b1120; }
+.workspace-shell[data-theme="dark"] .workspace-content,
+.workspace-shell[data-theme="dark"] .upload-progress-panel,
+.workspace-shell[data-theme="dark"] .account-dropdown,
+.workspace-shell[data-theme="dark"] .file-preview-modal,
+.workspace-shell[data-theme="dark"] .delete-confirmation-modal {
+  background: #111a2b;
+  border-color: #2b3a50;
+  color: #e5eaf2;
+}
+.workspace-shell[data-theme="dark"] h1,
+.workspace-shell[data-theme="dark"] h2,
+.workspace-shell[data-theme="dark"] strong,
+.workspace-shell[data-theme="dark"] .brand-name,
+.workspace-shell[data-theme="dark"] .toolbar-heading h1,
+.workspace-shell[data-theme="dark"] .file-card-name,
+.workspace-shell[data-theme="dark"] .file-table,
+.workspace-shell[data-theme="dark"] .account-email,
+.workspace-shell[data-theme="dark"] .upload-progress-details strong {
+  color: #e8edf5;
+}
+.workspace-shell[data-theme="dark"] p,
+.workspace-shell[data-theme="dark"] span,
+.workspace-shell[data-theme="dark"] label,
+.workspace-shell[data-theme="dark"] .section-kicker,
+.workspace-shell[data-theme="dark"] .sidebar-section-label,
+.workspace-shell[data-theme="dark"] .breadcrumb-segment,
+.workspace-shell[data-theme="dark"] .account-label,
+.workspace-shell[data-theme="dark"] .file-card-detail {
+  color: #9aa9bd;
+}
+.workspace-shell[data-theme="dark"] button,
+.workspace-shell[data-theme="dark"] input,
+.workspace-shell[data-theme="dark"] select,
+.workspace-shell[data-theme="dark"] textarea {
+  color: #dce5f1;
+}
+.workspace-shell[data-theme="dark"] .theme-toggle,
+.workspace-shell[data-theme="dark"] .header-search,
+.workspace-shell[data-theme="dark"] .workspace-sort,
+.workspace-shell[data-theme="dark"] .file-filters,
+.workspace-shell[data-theme="dark"] .file-card,
+.workspace-shell[data-theme="dark"] .file-table th,
+.workspace-shell[data-theme="dark"] .file-table td,
+.workspace-shell[data-theme="dark"] .account-dropdown,
+.workspace-shell[data-theme="dark"] .delete-choice {
+  background-color: #172337;
+  border-color: #2b3a50;
+  color: #dce5f1;
+}
+.workspace-shell[data-theme="dark"] .header-search input,
+.workspace-shell[data-theme="dark"] .workspace-sort option {
+  color: #e5eaf2;
+  background: #172337;
+}
+.workspace-shell[data-theme="dark"] .header-search input::placeholder { color: #8190a5; }
+.workspace-shell[data-theme="dark"] .nav-item:hover,
+.workspace-shell[data-theme="dark"] .nav-item.active,
+.workspace-shell[data-theme="dark"] .filter-chip:hover,
+.workspace-shell[data-theme="dark"] .workspace-reset:hover,
+.workspace-shell[data-theme="dark"] .file-card:hover,
+.workspace-shell[data-theme="dark"] .delete-choice:hover {
+  background: #22324a;
+  color: #f3f6fb;
+}
+.workspace-shell[data-theme="dark"] .nav-item.active,
+.workspace-shell[data-theme="dark"] .filter-chip.active,
+.workspace-shell[data-theme="dark"] .view-switch button.selected {
+  border-color: #426b9b;
+  background: #1d3858;
+  color: #c5ddff;
+}
+.workspace-shell[data-theme="dark"] .view-switch,
+.workspace-shell[data-theme="dark"] .view-switch button,
+.workspace-shell[data-theme="dark"] .file-table thead,
+.workspace-shell[data-theme="dark"] .file-table tr,
+.workspace-shell[data-theme="dark"] .account-divider,
+.workspace-shell[data-theme="dark"] .developer-footer {
+  border-color: #2b3a50;
+}
+.workspace-shell[data-theme="dark"] .workspace-sidebar { border-right-color: #263449; }
+.workspace-shell[data-theme="dark"] .workspace-sidebar,
+.workspace-shell[data-theme="dark"] .workspace-header { background: #111a2b; }
+.workspace-shell[data-theme="dark"] .workspace-main { background: #0b1120; }
+.workspace-shell[data-theme="dark"] .workspace-content { background: #111a2b; }
+.workspace-shell[data-theme="dark"] .file-preview-header,
+.workspace-shell[data-theme="dark"] .file-preview-footer,
+.workspace-shell[data-theme="dark"] .file-preview-text {
+  color: #e5eaf2;
+  background: #111a2b;
+  border-color: #2b3a50;
+}
+.workspace-shell[data-theme="dark"] .file-preview-body { background: #0b1120; }
+.workspace-shell[data-theme="dark"] .bin-retention-note {
+  color: #b9c8dc;
+  background: #172337;
+  border-color: #2b3a50;
+}
+.workspace-shell[data-theme="dark"] .theme-toggle:hover,
+.workspace-shell[data-theme="dark"] .account-logout:hover,
+.workspace-shell[data-theme="dark"] .file-preview-close:hover {
+  color: #fff;
+  background: #26364d;
+}
+.workspace-shell[data-theme="dark"] .developer-footer { color: #8797ad; }
+.workspace-shell[data-theme="dark"] .developer-credit a { color: #8dbdff; }
+.workspace-shell[data-theme="dark"] .upload-progress-track { background: #26364d; }
+.workspace-shell[data-theme="dark"] .upload-file-icon { background: #263b59; color: #a9ceff; }
+.workspace-shell[data-theme="dark"] .delete-choice-symbol { background: #263b59; color: #b9d7ff; }
+.workspace-shell[data-theme="dark"] .delete-choice-danger { background: #2a1c25; border-color: #63313b; }
+.workspace-shell[data-theme="dark"] .delete-choice-danger strong { color: #ffaaa5; }
+.workspace-shell[data-theme="dark"] .button-secondary {
+  color: #dce5f1;
+  background: #1b2a40;
+  border-color: #344761;
+}
+.workspace-shell[data-theme="dark"] .button-secondary:hover:not(:disabled) { background: #263a56; }
+@media (max-width: 700px) {
+  .workspace-shell[data-theme="dark"] .workspace-sidebar { border-bottom-color: #263449; }
+}
