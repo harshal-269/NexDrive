@@ -55,6 +55,11 @@ public class DriveController {
         return drive.list(parentId, authenticatedUserId(jwt));
     }
 
+    @GetMapping("/items/{id}")
+    public DriveItem getItem(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
+        return drive.getItem(id, authenticatedUserId(jwt));
+    }
+
     @PostMapping(
             value = "/files",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE

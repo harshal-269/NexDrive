@@ -47,6 +47,10 @@ public class DriveService {
         return itemService.list(parentId, ownerId);
     }
 
+    public DriveItem getItem(UUID id, UUID ownerId) {
+        return itemService.get(id, ownerId);
+    }
+
     public DriveItem upload(MultipartFile file, UUID parentId, UUID ownerId) {
         if (file == null || file.isEmpty()) {
             throw new ResponseStatusException(
