@@ -21,6 +21,10 @@ export async function listItems(parentId = null) {
   return (await request(`/api/items${query}`)).json()
 }
 
+export async function getItem(id) {
+  return (await request('/api/items/' + encodeURIComponent(id))).json()
+}
+
 export async function createFolder(name, parentId = null) {
   return (await request('/api/folders', {
     method: 'POST',
