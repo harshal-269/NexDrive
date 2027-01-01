@@ -176,21 +176,6 @@ export default function ExplorerLayout({
   const { accessToken } = useAuth()
 
   const [preferences, setPreferences] = useState(loadPreferences)
-  const [theme, setTheme] = useState(() => {
-    try {
-      return localStorage.getItem('nexdrive-theme') === 'dark' ? 'dark' : 'light'
-    } catch {
-      return 'light'
-    }
-  })
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('nexdrive-theme', theme)
-    } catch {
-      // Theme still applies for the current session.
-    }
-  }, [theme])
 
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState('')
@@ -474,7 +459,7 @@ async function openPreview(item) {
   const uploadFailed = uploadProgress?.status === 'error'
 
   return (
-    <div className="app-shell workspace-shell" data-theme={theme}>
+    <div className="app-shell workspace-shell">
       <header className="topbar workspace-header">
         <button
           className="brand"
@@ -507,18 +492,6 @@ async function openPreview(item) {
             </button>
           )}
         </div>
-
-        <button
-          type="button"
-          className="theme-toggle"
-          onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}
-          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          aria-pressed={theme === 'dark'}
-          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          disabled={loggingOut}
-        >
-          {theme === 'dark' ? '☀' : '☾'}
-        </button>
 
         <div className="account-menu" ref={accountMenuRef}>
           <button
