@@ -41,6 +41,7 @@ All endpoints below are authenticated.
 |---|---|---|---|
 | POST | `/folders` | Create a folder | JSON: name, optional parentId |
 | GET | `/items` | List items in a folder/root | Optional query: parentId |
+| GET | `/items/{id}` | Read one owned item (used to resolve folder paths) | Path UUID |
 | POST | `/files` | Upload a file | Multipart part: file; optional query: parentId |
 | GET | `/files/download/{id}` | Download a file | Path UUID |
 | DELETE | `/items/{id}` | Move an item to Recycle Bin | Path UUID |
